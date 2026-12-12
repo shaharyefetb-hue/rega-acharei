@@ -1,34 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useRoute } from './router.js'
+import Home from './screens/Home.jsx'
+import { History, MyDetails, NextDays, NotFound } from './screens/InfoScreens.jsx'
+import AccidentFlow from './accident/AccidentFlow.jsx'
 
-// Stage 0: a simple "hello" screen that proves the app is online,
-// can be installed to the home screen and opens without internet.
 export default function App() {
-  const [online, setOnline] = useState(navigator.onLine)
+  const path = useRoute()
 
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine)
-    window.addEventListener('online', update)
-    window.addEventListener('offline', update)
-    return () => {
-      window.removeEventListener('online', update)
-      window.removeEventListener('offline', update)
-    }
-  }, [])
+  if (path === '/') return <Home />
+  if (path === '/my-details') return <MyDetails />
+  if (path === '/history') return <History />
+  if (path === '/next-days') return <NextDays />
 
-  return (
-    <main className="screen">
-      <img className="logo" src="./icon.svg" alt="" />
-      <h1>רגע אחרי</h1>
-      <p className="lead">שלום! האפליקציה עובדת.</p>
+  const accident = path.match(/^\/accident\/(\d+)$/)
+  if (accident) return <AccidentFlow stepNumber={Number(accident[1])} />
 
-      <button className="big-button" type="button" disabled>
-        קרתה תאונה – התחל
-      </button>
-      <p className="note">הכפתור יתחיל לעבוד בשלב הבא</p>
-
-      <div className={online ? 'status ok' : 'status offline'}>
-        {online ? 'יש חיבור לאינטרנט' : 'אין אינטרנט – והאפליקציה עדיין עובדת'}
-      </div>
-    </main>
-  )
+  return <NotFound />
 }
