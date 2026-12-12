@@ -6,13 +6,15 @@ import { deleteAccident, getAccident, saveAccident } from '../lib/db.js'
 import { STEPS } from './steps.js'
 import SafetyStep from './SafetyStep.jsx'
 import SummaryStep from './SummaryStep.jsx'
-import { DescriptionStep, InsuranceStep, OtherCarStep, OtherDriverStep, WhenWhereStep, WitnessesStep } from './StepForms.jsx'
+import { DescriptionStep, InsuranceStep, OtherCarStep, OtherDriverStep, PhotosStep, WhenWhereStep, WitnessesStep } from './StepForms.jsx'
+import { accidentOwner, usePhotos } from '../lib/photos.js'
 
 const FORMS = {
   'when-where': WhenWhereStep,
   'other-driver': OtherDriverStep,
   'other-car': OtherCarStep,
   insurance: InsuranceStep,
+  photos: PhotosStep,
   witnesses: WitnessesStep,
   description: DescriptionStep
 }
@@ -20,6 +22,8 @@ const FORMS = {
 export default function AccidentFlow({ accidentId, stepNumber }) {
   const [acc, setAcc] = useState(undefined) // undefined = loading, null = not found
   const accRef = useRef(null)
+  const owner = accidentOwner(accidentId)
+  const photos = usePhotos(owner)
 
   useEffect(() => {
     let alive = true
@@ -39,6 +43,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
     saveAccident(updated)
   }
   const setIn = (section, field, value) => set({ [section]: { ...accRef.current[section], [field]: value } })
+  const getAcc = () => accRef.current
 
   if (acc === undefined) return <Screen><p className="loading">רגע...</p></Screen>
   if (acc === null) {
@@ -73,8 +78,8 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   const Form = FORMS[step.id]
   let content
   if (step.id === 'safety') content = <SafetyStep answer={acc.injured} onAnswer={(v) => set({ injured: v })} />
-  else if (step.id === 'summary') content = <SummaryStep acc={acc} goToStep={(n) => navigate(`${base}/${n}`)} onDelete={remove} />
-  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} />
+  else if (step.id === 'summary') content = <SummaryStep acc={acc} photos={photos} goToStep={(n) => navigate(`${base}/${n}`)} onDelete={remove} />
+  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} photos={photos} />
   else content = <ComingSoon items={step.coming} />
 
   return (

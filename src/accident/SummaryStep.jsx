@@ -1,25 +1,51 @@
 import { useState } from 'react'
 import { formatDateTime } from '../lib/format.js'
+import { usePhotoUrls } from '../lib/photos.js'
 
 // Which important details are still missing, per step. Never blocks finishing.
-export function missingBySection(acc) {
+// A scanned document counts: if the licence is photographed, the typed details can wait.
+export function missingBySection(acc, photos = []) {
+  const has = (kind) => photos.some((p) => p.kind === kind)
+  const licence = has('driverLicenseFront')
   const sections = [
     { step: 1, title: 'בטיחות', missing: acc.injured ? [] : ['האם מישהו נפגע'] },
-    { step: 2, title: 'מתי ואיפה', missing: [!acc.when && 'מתי', !acc.place && 'איפה'].filter(Boolean) },
+    { step: 2, title: 'מתי ואיפה', missing: [!acc.when && 'מתי', !acc.place && !acc.coords && 'איפה'].filter(Boolean) },
     {
       step: 3,
       title: 'הנהג השני',
-      missing: [!acc.driver.name && 'שם', !acc.driver.phone && 'טלפון', !acc.driver.idNumber && 'תעודת זהות'].filter(Boolean)
+      missing: [
+        !licence && 'צילום רישיון נהיגה',
+        !acc.driver.phone && 'טלפון',
+        !licence && !acc.driver.name && 'שם'
+      ].filter(Boolean)
     },
-    { step: 4, title: 'הרכב השני', missing: [!acc.car.plate && 'מספר הרכב'].filter(Boolean) },
+    { step: 4, title: 'הרכב השני', missing: [!acc.car.plate && !has('otherPlate') && !has('carLicense') && 'מספר הרכב או צילום'].filter(Boolean) },
     {
       step: 5,
       title: 'הביטוח של הנהג השני',
-      missing: [!acc.insurance.company && 'חברת הביטוח', !acc.insurance.policy && 'מספר הפוליסה'].filter(Boolean)
+      missing: [!has('insurance') && !acc.insurance.policy && 'צילום תעודת הביטוח או מספר הפוליסה'].filter(Boolean)
     },
+    { step: 6, title: 'צילומים', missing: [!has('otherDamage') && 'הנזק ברכב השני', !has('myDamage') && 'הנזק ברכב שלנו'].filter(Boolean) },
     { step: 8, title: 'מה קרה', missing: acc.description ? [] : ['תיאור התאונה'] }
   ]
   return sections
+}
+
+function PhotoGrid({ photos }) {
+  const urls = usePhotoUrls(photos)
+  if (photos.length === 0) return null
+  return (
+    <div className="details-card">
+      <p className="details-title">צילומים וסריקות ({photos.length})</p>
+      <div className="thumbs">
+        {photos.map((p) => (
+          <div className="thumb" key={p.id}>
+            <img src={urls[p.id]} alt="" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 function Row({ label, value }) {
@@ -31,9 +57,9 @@ function Row({ label, value }) {
   )
 }
 
-export default function SummaryStep({ acc, goToStep, onDelete }) {
+export default function SummaryStep({ acc, photos, goToStep, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const sections = missingBySection(acc)
+  const sections = missingBySection(acc, photos)
   const missingCount = sections.reduce((n, s) => n + s.missing.length, 0)
 
   return (
@@ -61,7 +87,7 @@ export default function SummaryStep({ acc, goToStep, onDelete }) {
       <div className="details-card">
         <p className="details-title">מה נאסף עד עכשיו</p>
         <Row label="מתי" value={formatDateTime(acc.when)} />
-        <Row label="איפה" value={[acc.place, acc.placeNotes].filter(Boolean).join(' – ')} />
+        <Row label="איפה" value={[acc.place || (acc.coords && 'מיקום GPS נשמר'), acc.placeNotes].filter(Boolean).join(' – ')} />
         <Row label="פצועים" value={acc.injured === 'yes' ? 'כן' : acc.injured === 'no' ? 'לא' : ''} />
         <Row label="הנהג השני" value={acc.driver.name} />
         <Row label="טלפון" value={acc.driver.phone} />
@@ -74,6 +100,8 @@ export default function SummaryStep({ acc, goToStep, onDelete }) {
         <Row label="עדים" value={acc.witnesses.filter((w) => w.name || w.phone).map((w) => [w.name, w.phone].filter(Boolean).join(' ')).join(' · ')} />
         <Row label="מה קרה" value={acc.description} />
       </div>
+
+      <PhotoGrid photos={photos} />
 
       <p className="coming-note">בשלב הבא יתווסף כאן כפתור לשליחת דוח מסודר בוואטסאפ.</p>
 

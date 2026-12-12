@@ -6,6 +6,12 @@ db.version(1).stores({
   accidents: '++id, updatedAt, status',
   profile: 'id'
 })
+// Version 2 adds photos and scans. `owner` is "acc:<id>" for an accident or "me" for my details.
+db.version(2).stores({
+  accidents: '++id, updatedAt, status',
+  profile: 'id',
+  photos: '++id, owner, [owner+kind]'
+})
 
 // Ask the browser not to clear our data when the phone is low on space.
 export async function requestPersistentStorage() {
@@ -35,6 +41,7 @@ export function emptyAccident() {
     driver: { name: '', idNumber: '', license: '', phone: '', address: '' },
     car: { plate: '', make: '', model: '', color: '', driverIsOwner: null, ownerName: '', ownerId: '', ownerPhone: '' },
     insurance: { company: '', policy: '', agentName: '', agentPhone: '' },
+    coords: null, // { lat, lng, accuracy, at }
     witnesses: [],
     description: '',
     otherSaid: ''
@@ -58,7 +65,10 @@ export async function listAccidents() {
 }
 
 export async function deleteAccident(id) {
-  await db.accidents.delete(id)
+  await db.transaction('rw', db.accidents, db.photos, async () => {
+    await db.photos.where('owner').equals(`acc:${id}`).delete()
+    await db.accidents.delete(id)
+  })
 }
 
 // An unfinished accident from the last 12 hours, to offer "continue where you stopped".

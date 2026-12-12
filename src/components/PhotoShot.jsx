@@ -1,0 +1,57 @@
+import { useRef, useState } from 'react'
+import { addPhoto, compressPhoto, deletePhoto, usePhotoUrls } from '../lib/photos.js'
+
+// One guided photo task ("the damage on the other car"). Can hold several photos.
+export default function PhotoShot({ owner, kind, label, hint, icon = '📷', photos }) {
+  const mine = photos.filter((p) => p.kind === kind)
+  const urls = usePhotoUrls(mine)
+  const inputRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const done = mine.length > 0
+
+  const take = () => {
+    if (inputRef.current) {
+      inputRef.current.value = ''
+      inputRef.current.click()
+    }
+  }
+
+  const onFile = async (e) => {
+    const file = e.target.files && e.target.files[0]
+    if (!file) return
+    setBusy(true)
+    try {
+      await addPhoto(owner, kind, await compressPhoto(file))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={`shot ${done ? 'done' : ''}`}>
+      <input ref={inputRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
+      <div className="shot-head">
+        <span className="shot-icon" aria-hidden="true">{done ? '✅' : icon}</span>
+        <span className="shot-text">
+          <span className="shot-label">{label}</span>
+          {hint && <span className="shot-hint">{hint}</span>}
+        </span>
+      </div>
+
+      {mine.length > 0 && (
+        <div className="thumbs">
+          {mine.map((p) => (
+            <div className="thumb" key={p.id}>
+              <img src={urls[p.id]} alt={label} />
+              <button type="button" className="thumb-remove" aria-label="למחוק את התמונה" onClick={() => deletePhoto(p.id)}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <button type="button" className={done ? 'shot-button more' : 'shot-button'} onClick={take} disabled={busy}>
+        {busy ? 'שומרים...' : done ? '＋ לצלם עוד' : '📷 לצלם'}
+      </button>
+    </div>
+  )
+}

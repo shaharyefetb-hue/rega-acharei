@@ -4,6 +4,15 @@ import { BottomBar, HelpBox, MenuButton, Screen, ScreenTitle } from '../componen
 import { SavedNote, TextField } from '../components/fields.jsx'
 import { getProfile, saveProfile } from '../lib/db.js'
 import { INSURANCE_COMPANIES, isValidIsraeliId } from '../lib/format.js'
+import DocScanner from '../components/DocScanner.jsx'
+import { MY_OWNER, usePhotos, usePhotoUrls } from '../lib/photos.js'
+
+const MY_DOCS = [
+  ['myLicenseFront', 'הרישיון שלי – צד קדמי'],
+  ['myLicenseBack', 'הרישיון שלי – צד אחורי'],
+  ['myCarLicense', 'רישיון הרכב שלי'],
+  ['myInsurance', 'תעודת הביטוח שלי']
+]
 
 function useProfile() {
   const [profile, setProfile] = useState(null)
@@ -40,6 +49,7 @@ const SHOW_FIELDS = [
 
 export function MyDetails() {
   const [p, update] = useProfile()
+  const photos = usePhotos(MY_OWNER)
   if (!p) return <Screen><p className="loading">רגע...</p></Screen>
 
   const idWarning = p.idNumber && !isValidIsraeliId(p.idNumber) ? 'כדאי לבדוק שוב את המספר' : null
@@ -71,6 +81,11 @@ export function MyDetails() {
         <TextField label="מספר הפוליסה" inputMode="numeric" value={p.policy} onChange={update('policy')} />
         <TextField label="שם הסוכן" value={p.agentName} onChange={update('agentName')} />
         <TextField label="טלפון של הסוכן" type="tel" inputMode="tel" value={p.agentPhone} onChange={update('agentPhone')} />
+
+        <p className="sub-form-title">צילומים של המסמכים שלי</p>
+        {MY_DOCS.map(([kind, label]) => (
+          <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} />
+        ))}
       </section>
 
       <SavedNote />
@@ -79,8 +94,23 @@ export function MyDetails() {
   )
 }
 
+function MyScans({ photos }) {
+  const urls = usePhotoUrls(photos)
+  return MY_DOCS.map(([kind, label]) => {
+    const photo = photos.find((ph) => ph.kind === kind)
+    if (!photo) return null
+    return (
+      <figure className="show-scan" key={kind}>
+        <figcaption>{label}</figcaption>
+        <img src={urls[photo.id]} alt={label} />
+      </figure>
+    )
+  })
+}
+
 export function ShowMyDetails() {
   const [p] = useProfile()
+  const photos = usePhotos(MY_OWNER)
   if (!p) return <Screen><p className="loading">רגע...</p></Screen>
   const filled = SHOW_FIELDS.filter(([key]) => p[key])
 
@@ -99,6 +129,7 @@ export function ShowMyDetails() {
           ))}
         </div>
       )}
+      <MyScans photos={photos} />
       <BottomBar onBack={() => navigate('/my-details')} />
     </Screen>
   )

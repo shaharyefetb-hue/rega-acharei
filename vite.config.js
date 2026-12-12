@@ -29,7 +29,9 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // The document scanner (OpenCV) is ~13MB; keep it on the phone so scanning works offline.
+        maximumFileSizeToCacheInBytes: 20 * 1024 * 1024
       }
     })
   ]
