@@ -29,9 +29,18 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // The document scanner (OpenCV) is ~13MB; keep it on the phone so scanning works offline.
-        maximumFileSizeToCacheInBytes: 20 * 1024 * 1024
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,gz}'],
+        // The old-phone OCR engine is downloaded only if a phone needs it.
+        globIgnores: ['**/ocr/tesseract-core-lstm.wasm.js'],
+        // The document scanner (OpenCV, ~13MB) and the OCR engine are kept on the phone for offline use.
+        maximumFileSizeToCacheInBytes: 20 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\/tesseract-core-lstm\.wasm\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'ocr-fallback' }
+          }
+        ]
       }
     })
   ]

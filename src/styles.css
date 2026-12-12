@@ -408,3 +408,58 @@ button { cursor: pointer; }
 .show-scan { margin: 0; }
 .show-scan figcaption { font-size: 1rem; color: var(--muted); margin-bottom: 6px; }
 .show-scan img { width: 100%; border-radius: 14px; border: 2px solid var(--border); }
+
+/* ---------- Safety screen, GPS map, reading from scans ---------- */
+.safety-alert { padding: 16px 18px; border-radius: 18px; background: var(--warn-soft); border: 3px solid #e09a2b; }
+.safety-alert p { margin: 4px 0; font-size: 1.15rem; }
+.safety-alert-title { font-size: 1.45rem !important; font-weight: 800; }
+.checklist.highway ul { background: var(--warn-soft); }
+.safety .big-action { margin-top: 18px; }
+.location-box .location-title { font-size: 1rem; color: var(--muted); font-weight: 600; }
+.location-box .location-address { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+.location-box .text-button { color: var(--primary); }
+.location-box .big-action { margin: 10px 0; }
+.location-map { height: 260px; border-radius: 14px; overflow: hidden; margin: 6px 0 8px; border: 2px solid var(--border); z-index: 0; }
+.map-pin { background: none; border: none; font-size: 40px; line-height: 48px; text-align: center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+.leaflet-container { font-family: inherit; }
+.field-auto { margin: 0; color: #7a4f00; font-size: 1rem; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .field-auto { color: #ffd27a; } }
+.ocr-note { margin: 6px 0 0; padding: 10px 14px; border-radius: 12px; font-size: 1.05rem; display: flex; gap: 8px; align-items: center; }
+.ocr-note.reading { background: var(--surface); border: 2px dashed var(--border); }
+.ocr-note.done { background: var(--success-soft); font-weight: 600; }
+.ocr-note.none { background: var(--warn-soft); }
+.mini-spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
+
+/* ---------- Sharing ---------- */
+.share-box { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--surface); border: 2px solid var(--border); }
+.share-box .big-action { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.share-box .details-title { margin: 0 0 4px; }
+.big-action { background: var(--primary); color: #fff; }
+
+/* ---------- Voice, read aloud, next days, settings, banners ---------- */
+.voice-note { display: flex; flex-direction: column; gap: 10px; }
+.voice-item { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 2px solid var(--border); }
+.voice-item audio { width: 100%; }
+.voice-label { font-weight: 700; }
+.big-action.recording { background: var(--danger); color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.rec-dot { width: 16px; height: 16px; border-radius: 50%; background: #fff; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.read-aloud { align-self: flex-start; margin: 0 0 10px; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 1.1rem; font-weight: 600; }
+.read-aloud[aria-pressed="true"] { border-color: var(--primary); }
+.next-for { margin: 0 0 12px; color: var(--muted); font-weight: 600; }
+.task-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.task { padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); }
+.task.done { background: var(--success-soft); border-color: var(--success); }
+.task.done .task-title { text-decoration: line-through; opacity: 0.7; }
+.task-check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.task-check input { width: 30px; height: 30px; flex: none; margin: 2px 0 0; accent-color: var(--success); }
+.task-title { font-size: 1.2rem; font-weight: 700; }
+.task-text { margin: 6px 0 0; padding-inline-start: 42px; color: var(--muted); font-size: 1.05rem; }
+.task .small-actions { padding-inline-start: 42px; }
+.install-steps { margin: 6px 0; padding-inline-start: 26px; font-size: 1.1rem; line-height: 1.6; }
+.privacy-list { margin: 0; padding-inline-start: 24px; font-size: 1.05rem; line-height: 1.6; }
+.banner { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: start; margin: 14px 0 0; padding: 14px 16px; border-radius: 16px; border: 2px solid #e09a2b; background: var(--warn-soft); color: var(--text); font-size: 1.08rem; line-height: 1.5; }
+.banner.install { border-color: var(--primary); background: var(--surface); }
+.banner-icon { font-size: 1.6rem; }
+.text-button.muted { color: var(--muted); }
+.form + .form { margin-top: 18px; }

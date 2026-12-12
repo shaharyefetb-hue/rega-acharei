@@ -2,7 +2,9 @@ import { useRoute } from './router.js'
 import Home from './screens/Home.jsx'
 import History from './screens/History.jsx'
 import { MyDetails, ShowMyDetails } from './screens/MyDetails.jsx'
-import { NextDays, NotFound } from './screens/InfoScreens.jsx'
+import { NotFound } from './screens/InfoScreens.jsx'
+import NextDays from './screens/NextDays.jsx'
+import Settings from './screens/Settings.jsx'
 import StartAccident from './accident/StartAccident.jsx'
 import AccidentFlow from './accident/AccidentFlow.jsx'
 
@@ -14,6 +16,7 @@ export default function App() {
   if (path === '/my-details/show') return <ShowMyDetails />
   if (path === '/history') return <History />
   if (path === '/next-days') return <NextDays />
+  if (path === '/settings') return <Settings />
   if (path === '/accident/start') return <StartAccident />
 
   const accident = path.match(/^\/accident\/(\d+)\/(\d+)$/)

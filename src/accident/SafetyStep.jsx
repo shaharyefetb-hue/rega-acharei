@@ -1,6 +1,51 @@
-// Step 1: is anyone hurt? Big yes/no, then either emergency calls
-// or a short safety checklist.
-export default function SafetyStep({ answer, onAnswer }) {
+// Step 1, in two parts:
+// A. Before any question – stop in a safe place (especially on a highway).
+// B. Is anyone hurt? → emergency calls, or a short safety checklist.
+
+function SafePlace({ onConfirm }) {
+  return (
+    <section className="safety">
+      <div className="safety-alert">
+        <p className="safety-alert-title">
+          <span aria-hidden="true">⚠️</span> קודם כול – לעצור במקום בטוח
+        </p>
+        <p>לפני שעונים על שאלות או מצלמים – לוודא שאנחנו לא עומדים על הכביש.</p>
+      </div>
+
+      <div className="checklist">
+        <p className="checklist-title">על כל כביש:</p>
+        <ul>
+          <li>להדליק אורות מצוקה (המשולש האדום ברכב)</li>
+          <li>אם הרכב נוסע ואין פצועים – לצלם את מיקום הרכבים ואז להוציא אותם מנתיב הנסיעה</li>
+          <li>לא לעמוד בין הרכבים ולא מאחוריהם</li>
+        </ul>
+      </div>
+
+      <div className="checklist highway">
+        <p className="checklist-title">
+          <span aria-hidden="true">🛣️</span> בכביש מהיר או בין-עירוני:
+        </p>
+        <ul>
+          <li>ללבוש אפוד זוהר עוד לפני שיוצאים מהרכב</li>
+          <li>לצאת מהדלת שבצד השוליים – לא לצד הכביש</li>
+          <li>לעמוד מחוץ לכביש, מאחורי מעקה הבטיחות אם יש</li>
+          <li>להציב משולש אזהרה במרחק מאחורי הרכב</li>
+          <li>אם אי אפשר לצאת בבטחה – להישאר ברכב עם חגורה ולחייג 100</li>
+        </ul>
+      </div>
+
+      <a className="call-button police small" href="tel:100">
+        <span aria-hidden="true">🚓</span> צריך עזרה? משטרה – 100
+      </a>
+
+      <button type="button" className="big-action success" onClick={onConfirm}>
+        <span aria-hidden="true">✅</span> אנחנו במקום בטוח – אפשר להמשיך
+      </button>
+    </section>
+  )
+}
+
+function Injured({ answer, onAnswer }) {
   return (
     <section className="safety">
       <p className="question">האם מישהו נפגע?</p>
@@ -16,7 +61,6 @@ export default function SafetyStep({ answer, onAnswer }) {
         <button
           type="button"
           className={`choice ${answer === 'no' ? 'selected ok' : ''}`}
-          data-answer="no"
           onClick={() => onAnswer('no')}
           aria-pressed={answer === 'no'}
         >
@@ -41,19 +85,15 @@ export default function SafetyStep({ answer, onAnswer }) {
       )}
 
       {answer === 'no' && (
-        <div className="checklist">
-          <p className="checklist-title">איזה מזל. עכשיו לשמור על עצמנו:</p>
-          <ul>
-            <li>להדליק אורות מצוקה (המשולש האדום ברכב)</li>
-            <li>ללבוש אפוד זוהר</li>
-            <li>להציב משולש אזהרה מאחורי הרכב</li>
-            <li>לצאת מהכביש ולעמוד במקום בטוח</li>
-          </ul>
-          <a className="call-button police small" href="tel:100">
-            <span aria-hidden="true">🚓</span> צריך משטרה? 100
-          </a>
-        </div>
+        <p className="summary-ok">
+          <span aria-hidden="true">💙</span> איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.
+        </p>
       )}
     </section>
   )
+}
+
+export default function SafetyStep({ acc, set }) {
+  if (!acc.safeConfirmed) return <SafePlace onConfirm={() => set({ safeConfirmed: true })} />
+  return <Injured answer={acc.injured} onAnswer={(v) => set({ injured: v })} />
 }

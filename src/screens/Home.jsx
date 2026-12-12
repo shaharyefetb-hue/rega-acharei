@@ -1,5 +1,58 @@
+import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { MenuButton, Screen } from '../components/ui.jsx'
+import InstallGuide from '../components/InstallGuide.jsx'
+import { getProfile } from '../lib/db.js'
+import { isInstalled } from '../lib/install.js'
+
+// Small hints on the home screen, shown only until they are no longer needed.
+function Banners() {
+  const [profileEmpty, setProfileEmpty] = useState(false)
+  const [installHidden, setInstallHidden] = useState(() => localStorage.getItem('hideInstall') === '1')
+  const [installOpen, setInstallOpen] = useState(false)
+
+  useEffect(() => {
+    getProfile().then((p) => setProfileEmpty(!p || (!p.name && !p.plate && !p.policy)))
+  }, [])
+
+  return (
+    <>
+      {profileEmpty && (
+        <button type="button" className="banner" onClick={() => navigate('/my-details')}>
+          <span className="banner-icon" aria-hidden="true">👋</span>
+          <span>
+            <strong>כדאי להתחיל כאן:</strong> למלא את הפרטים שלי פעם אחת (לצלם רישיון וביטוח). ככה ביום של תאונה הכול מוכן.
+          </span>
+        </button>
+      )}
+      {!isInstalled() && !installHidden && (
+        <div className="banner install">
+          <span className="banner-icon" aria-hidden="true">📲</span>
+          <div>
+            <strong>להתקין את האפליקציה במסך הבית</strong> – כדי שתעבוד גם בלי אינטרנט.
+            {installOpen ? (
+              <InstallGuide />
+            ) : (
+              <div className="small-actions">
+                <button type="button" className="text-button" onClick={() => setInstallOpen(true)}>איך עושים את זה?</button>
+                <button
+                  type="button"
+                  className="text-button muted"
+                  onClick={() => {
+                    localStorage.setItem('hideInstall', '1')
+                    setInstallHidden(true)
+                  }}
+                >
+                  לא עכשיו
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
 
 export default function Home() {
   return (
@@ -18,10 +71,13 @@ export default function Home() {
         onClick={() => navigate('/accident/start')}
       />
 
+      <Banners />
+
       <div className="menu-list">
         <MenuButton icon="🪪" label="הפרטים שלי" hint="להראות לנהג השני" onClick={() => navigate('/my-details')} />
         <MenuButton icon="📁" label="התאונות הקודמות" onClick={() => navigate('/history')} />
         <MenuButton icon="📋" label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
+        <MenuButton icon="⚙️" label="הגדרות" hint="בן משפחה, גיבוי, התקנה" onClick={() => navigate('/settings')} />
       </div>
     </Screen>
   )

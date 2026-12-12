@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { TextField, YesNo } from '../components/fields.jsx'
 import DocScanner from '../components/DocScanner.jsx'
 import PhotoShot from '../components/PhotoShot.jsx'
+import LocationMap from '../components/LocationMap.jsx'
+import VoiceNote from '../components/VoiceNote.jsx'
 import { INSURANCE_COMPANIES, isValidIsraeliId } from '../lib/format.js'
 import { getPosition, mapLink, reverseGeocode } from '../lib/location.js'
 
@@ -25,18 +27,24 @@ function idWarning(value) {
   return isValidIsraeliId(value) ? null : 'כדאי לבדוק שוב את המספר – נראה שחסרה או שגויה ספרה'
 }
 
-// Finds the GPS position by itself when the step opens, and fills in the
-// street address when there is internet (it can always be edited by hand).
+// The accident location is pinned by GPS – not typed. The street address is
+// worked out from the pin (when there is internet). Typing an address is only
+// a fallback for when the phone cannot get a GPS position at all.
 function LocationBox({ acc, set, getAcc }) {
   const [status, setStatus] = useState(acc.coords ? 'ok' : 'locating')
+  const [online, setOnline] = useState(navigator.onLine)
 
+  // Address always follows the pin, so it is recalculated whenever the pin moves.
   const fillAddress = async (coords) => {
-    if (!navigator.onLine || getAcc().place) return
+    if (!navigator.onLine) return
     try {
       const address = await reverseGeocode(coords)
-      if (address && !getAcc().place) set({ place: address })
+      const current = getAcc().coords
+      if (address && current && current.lat === coords.lat && current.lng === coords.lng) {
+        set({ place: address, placeFromGps: true })
+      }
     } catch {
-      // No address – the coordinates are saved anyway.
+      // No address – the GPS position is saved anyway.
     }
   }
 
@@ -44,7 +52,7 @@ function LocationBox({ acc, set, getAcc }) {
     setStatus('locating')
     try {
       const coords = await getPosition()
-      set({ coords })
+      set({ coords, place: '', placeFromGps: true })
       setStatus('ok')
       fillAddress(coords)
     } catch {
@@ -52,28 +60,67 @@ function LocationBox({ acc, set, getAcc }) {
     }
   }
 
+  const movePin = ({ lat, lng }) => {
+    const coords = { ...getAcc().coords, lat, lng, movedByHand: true, at: Date.now() }
+    set({ coords, place: '', placeFromGps: true })
+    fillAddress(coords)
+  }
+
   useEffect(() => {
     if (!acc.coords) locate()
-    else fillAddress(acc.coords)
-    const onOnline = () => getAcc().coords && fillAddress(getAcc().coords)
+    else if (!acc.place) fillAddress(acc.coords)
+    const onOnline = () => {
+      setOnline(true)
+      const a = getAcc()
+      if (a.coords && !a.place) fillAddress(a.coords)
+    }
+    const onOffline = () => setOnline(false)
     window.addEventListener('online', onOnline)
-    return () => window.removeEventListener('online', onOnline)
+    window.addEventListener('offline', onOffline)
+    return () => {
+      window.removeEventListener('online', onOnline)
+      window.removeEventListener('offline', onOffline)
+    }
   }, [])
 
   return (
     <div className={`location-box ${status}`}>
-      {status === 'locating' && <p><span aria-hidden="true">📍</span> מחפשים את המיקום...</p>}
+      {status === 'locating' && (
+        <p><span aria-hidden="true">📍</span> מחפשים את המיקום לפי ה-GPS... (אם הטלפון שואל – ללחוץ "אישור")</p>
+      )}
+
       {status === 'ok' && acc.coords && (
         <>
-          <p><span aria-hidden="true">✅</span> המיקום נרשם (בדיוק של כ-{acc.coords.accuracy} מטר)</p>
-          <a href={mapLink(acc.coords)} target="_blank" rel="noreferrer">לראות במפה</a>
-          {!acc.place && !navigator.onLine && <p className="field-hint">אין אינטרנט – הכתובת תושלם לבד כשיחזור החיבור.</p>}
+          <p className="location-title"><span aria-hidden="true">📍</span> מקום התאונה</p>
+          <p className="location-address">
+            {acc.place || (online ? 'מחפשים את הכתובת...' : 'אין אינטרנט – הכתובת תושלם לבד כשיחזור החיבור')}
+          </p>
+          {online ? (
+            <>
+              <LocationMap coords={acc.coords} onMove={movePin} />
+              <p className="field-hint">הסיכה הונחה לפי ה-GPS (דיוק של כ-{acc.coords.accuracy} מטר). אם היא לא במקום – אפשר לגרור אותה.</p>
+            </>
+          ) : (
+            <p className="field-hint">המיקום נשמר לפי ה-GPS. המפה תופיע כשיהיה אינטרנט.</p>
+          )}
+          <div className="small-actions">
+            <button type="button" className="text-button" onClick={locate}>🎯 למקם מחדש לפי ה-GPS</button>
+            <a className="text-button" href={mapLink(acc.coords)} target="_blank" rel="noreferrer">לפתוח במפות</a>
+          </div>
         </>
       )}
+
       {status === 'error' && (
         <>
-          <p>לא הצלחנו למצוא את המיקום. אפשר לכתוב את הכתובת למטה.</p>
-          <button type="button" className="text-button" onClick={locate}>לנסות שוב</button>
+          <p>לא הצלחנו לקבל מיקום מה-GPS.</p>
+          <p className="field-hint">כדאי לבדוק שהמיקום (GPS) בטלפון דלוק, ולנסות שוב.</p>
+          <button type="button" className="big-action secondary" onClick={locate}>🎯 לנסות שוב</button>
+          <TextField
+            label="אם עדיין לא עובד – לכתוב כתובת"
+            value={acc.placeFromGps ? '' : acc.place}
+            onChange={(v) => set({ place: v, placeFromGps: false })}
+            placeholder="לדוגמה: רחוב הרצל 10, חולון"
+          />
         </>
       )}
     </div>
@@ -85,101 +132,110 @@ export function WhenWhereStep({ acc, set, getAcc }) {
     <section className="form">
       <TextField label="מתי זה קרה?" type="datetime-local" value={acc.when} onChange={(v) => set({ when: v })} hint="נרשם לבד. אפשר לשנות אם צריך." />
       <LocationBox acc={acc} set={set} getAcc={getAcc} />
-      <TextField label="איפה זה קרה?" value={acc.place} onChange={(v) => set({ place: v })} placeholder="לדוגמה: רחוב הרצל 10, חולון" hint="נכתב לבד כשיש אינטרנט. אפשר לתקן." />
       <TextField label="עוד משהו על המקום (לא חובה)" value={acc.placeNotes} onChange={(v) => set({ placeNotes: v })} placeholder="לדוגמה: בכניסה לחניון, ליד הרמזור" />
     </section>
   )
 }
 
-export function OtherDriverStep({ acc, setIn, owner, photos }) {
+export function OtherDriverStep({ acc, setIn, owner, photos, onScan, ocr }) {
   const d = acc.driver
   const up = (field) => (v) => setIn('driver', field, v)
+  const auto = (field) => !!acc.autoFilled?.[`driver.${field}`]
+  const scan = (kind, label) => (
+    <DocScanner owner={owner} kind={kind} label={label} photos={photos} onSaved={onScan} ocrStatus={ocr?.[kind]} />
+  )
   return (
     <section className="form">
-      <p className="sub-form-title">קודם מצלמים את הרישיון שלו:</p>
-      <DocScanner owner={owner} kind="driverLicenseFront" label="רישיון נהיגה – צד קדמי" photos={photos} />
-      <DocScanner owner={owner} kind="driverLicenseBack" label="רישיון נהיגה – צד אחורי" photos={photos} />
-      <p className="sub-form-title">ואז הפרטים (אפשר גם אחר כך):</p>
-      <TextField label="שם מלא" value={d.name} onChange={up('name')} />
-      <TextField label="טלפון" type="tel" inputMode="tel" value={d.phone} onChange={up('phone')} />
-      <TextField label="מספר תעודת זהות" inputMode="numeric" value={d.idNumber} onChange={up('idNumber')} warning={idWarning(d.idNumber)} />
-      <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={d.license} onChange={up('license')} />
-      <TextField label="כתובת" value={d.address} onChange={up('address')} />
+      <p className="sub-form-title">קודם מצלמים את הרישיון שלו – הפרטים יתמלאו לבד:</p>
+      {scan('driverLicenseFront', 'רישיון נהיגה – צד קדמי')}
+      {scan('driverLicenseBack', 'רישיון נהיגה – צד אחורי')}
+      {scan('driverIdCard', 'תעודת זהות (אם אין רישיון)')}
+      <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
+      <TextField label="שם מלא" value={d.name} onChange={up('name')} auto={auto('name')} />
+      <TextField label="טלפון" type="tel" inputMode="tel" value={d.phone} onChange={up('phone')} hint="את הטלפון צריך לשאול – הוא לא מופיע ברישיון." />
+      <TextField label="מספר תעודת זהות" inputMode="numeric" value={d.idNumber} onChange={up('idNumber')} warning={idWarning(d.idNumber)} auto={auto('idNumber')} />
+      <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={d.license} onChange={up('license')} auto={auto('license')} />
+      <TextField label="כתובת" value={d.address} onChange={up('address')} auto={auto('address')} />
     </section>
   )
 }
 
-export function OtherCarStep({ acc, setIn, owner, photos }) {
+export function OtherCarStep({ acc, setIn, owner, photos, onScan, ocr }) {
   const c = acc.car
   const up = (field) => (v) => setIn('car', field, v)
+  const auto = (field) => !!acc.autoFilled?.[`car.${field}`]
   return (
     <section className="form">
-      <DocScanner owner={owner} kind="carLicense" label="רישיון הרכב" photos={photos} />
-      <PhotoShot owner={owner} kind="otherPlate" icon="🔢" label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} />
-      <p className="sub-form-title">הפרטים (אפשר גם אחר כך):</p>
-      <TextField label="מספר הרכב (לוחית רישוי)" inputMode="numeric" value={c.plate} onChange={up('plate')} placeholder="לדוגמה: 12-345-67" />
-      <TextField label="סוג הרכב" value={c.make} onChange={up('make')} placeholder="לדוגמה: טויוטה" />
-      <TextField label="דגם" value={c.model} onChange={up('model')} placeholder="לדוגמה: קורולה" />
-      <TextField label="צבע" value={c.color} onChange={up('color')} />
+      <p className="sub-form-title">מצלמים את רישיון הרכב – הפרטים יתמלאו לבד:</p>
+      <DocScanner owner={owner} kind="carLicense" label="רישיון הרכב" photos={photos} onSaved={onScan} ocrStatus={ocr?.carLicense} />
+      <PhotoShot owner={owner} kind="otherPlate" icon="🔢" label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} onAdded={onScan} ocrStatus={ocr?.otherPlate} />
+      <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
+      <TextField label="מספר הרכב (לוחית רישוי)" inputMode="numeric" value={c.plate} onChange={up('plate')} placeholder="לדוגמה: 12-345-67" auto={auto('plate')} />
+      <TextField label="סוג הרכב" value={c.make} onChange={up('make')} placeholder="לדוגמה: טויוטה" auto={auto('make')} />
+      <TextField label="דגם" value={c.model} onChange={up('model')} placeholder="לדוגמה: קורולה" auto={auto('model')} />
+      <TextField label="צבע" value={c.color} onChange={up('color')} auto={auto('color')} />
       <YesNo question="האם הנהג הוא גם בעל הרכב?" value={c.driverIsOwner} onChange={up('driverIsOwner')} />
       {c.driverIsOwner === 'no' && (
         <div className="sub-form">
           <p className="sub-form-title">הפרטים של בעל הרכב:</p>
-          <TextField label="שם בעל הרכב" value={c.ownerName} onChange={up('ownerName')} />
+          <TextField label="שם בעל הרכב" value={c.ownerName} onChange={up('ownerName')} auto={auto('ownerName')} />
           <TextField label="טלפון של בעל הרכב" type="tel" inputMode="tel" value={c.ownerPhone} onChange={up('ownerPhone')} />
-          <TextField label="תעודת זהות של בעל הרכב" inputMode="numeric" value={c.ownerId} onChange={up('ownerId')} warning={idWarning(c.ownerId)} />
+          <TextField label="תעודת זהות של בעל הרכב" inputMode="numeric" value={c.ownerId} onChange={up('ownerId')} warning={idWarning(c.ownerId)} auto={auto('ownerId')} />
         </div>
       )}
     </section>
   )
 }
 
-export function InsuranceStep({ acc, setIn, owner, photos }) {
+export function InsuranceStep({ acc, setIn, owner, photos, onScan, ocr }) {
   const i = acc.insurance
   const up = (field) => (v) => setIn('insurance', field, v)
+  const auto = (field) => !!acc.autoFilled?.[`insurance.${field}`]
   return (
     <section className="form">
-      <DocScanner owner={owner} kind="insurance" label="תעודת ביטוח חובה" photos={photos} />
-      <DocScanner owner={owner} kind="insuranceExtra" label="פוליסת מקיף / צד ג' (אם יש)" photos={photos} />
-      <p className="sub-form-title">הפרטים (אפשר גם אחר כך):</p>
-      <TextField label="חברת הביטוח" value={i.company} onChange={up('company')} list="insurance-companies" hint="אפשר להתחיל להקליד ולבחור מהרשימה." />
+      <p className="sub-form-title">מצלמים את תעודת הביטוח – הפרטים יתמלאו לבד:</p>
+      <DocScanner owner={owner} kind="insurance" label="תעודת ביטוח חובה" photos={photos} onSaved={onScan} ocrStatus={ocr?.insurance} />
+      <DocScanner owner={owner} kind="insuranceExtra" label="פוליסת מקיף / צד ג' (אם יש)" photos={photos} onSaved={onScan} ocrStatus={ocr?.insuranceExtra} />
+      <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
+      <TextField label="חברת הביטוח" value={i.company} onChange={up('company')} list="insurance-companies" hint="אפשר להתחיל להקליד ולבחור מהרשימה." auto={auto('company')} />
       <datalist id="insurance-companies">
         {INSURANCE_COMPANIES.map((c) => <option key={c} value={c} />)}
       </datalist>
-      <TextField label="מספר הפוליסה" inputMode="numeric" value={i.policy} onChange={up('policy')} />
+      <TextField label="מספר הפוליסה" inputMode="numeric" value={i.policy} onChange={up('policy')} auto={auto('policy')} />
       <TextField label="שם הסוכן (לא חובה)" value={i.agentName} onChange={up('agentName')} />
       <TextField label="טלפון של הסוכן (לא חובה)" type="tel" inputMode="tel" value={i.agentPhone} onChange={up('agentPhone')} />
     </section>
   )
 }
 
-export function PhotosStep({ owner, photos }) {
+export function PhotosStep({ owner, photos, onScan, ocr }) {
   const doneCount = SHOTS.filter((s) => photos.some((p) => p.kind === s.kind)).length
   return (
     <section className="form">
       <p className="photos-progress">צולמו {doneCount} מתוך {SHOTS.length}</p>
       {SHOTS.map((s) => (
-        <PhotoShot key={s.kind} owner={owner} photos={photos} {...s} />
+        <PhotoShot key={s.kind} owner={owner} photos={photos} {...s} onAdded={onScan} ocrStatus={ocr?.[s.kind]} />
       ))}
     </section>
   )
 }
 
-export function WitnessesStep({ acc, set }) {
+export function WitnessesStep({ acc, set, voice }) {
   const list = acc.witnesses
   const update = (index, field, value) =>
     set({ witnesses: list.map((w, i) => (i === index ? { ...w, [field]: value } : w)) })
-  const add = () => set({ witnesses: [...list, { name: '', phone: '' }] })
+  const add = () => set({ witnesses: [...list, { id: Date.now(), name: '', phone: '' }] })
   const remove = (index) => set({ witnesses: list.filter((_, i) => i !== index) })
 
   return (
     <section className="form">
       {list.length === 0 && <p className="empty-note">עוד לא נוספו עדים.</p>}
       {list.map((w, index) => (
-        <div className="sub-form" key={index}>
+        <div className="sub-form" key={w.id || index}>
           <p className="sub-form-title">עד מספר {index + 1}</p>
           <TextField label="שם" value={w.name} onChange={(v) => update(index, 'name', v)} />
           <TextField label="טלפון" type="tel" inputMode="tel" value={w.phone} onChange={(v) => update(index, 'phone', v)} />
+          <VoiceNote owner={voice} kind={`witness:${w.id || index}`} label="להקליט מה העד אומר (לא חובה)" />
           <button type="button" className="text-button danger" onClick={() => remove(index)}>
             <span aria-hidden="true">✕</span> להסיר את העד הזה
           </button>
@@ -192,17 +248,20 @@ export function WitnessesStep({ acc, set }) {
   )
 }
 
-export function DescriptionStep({ acc, set }) {
+export function DescriptionStep({ acc, set, voice }) {
   return (
     <section className="form">
+      <p className="sub-form-title">הכי קל – לספר בקול:</p>
+      <VoiceNote owner={voice} kind="description" label="ללחוץ ולספר מה קרה" />
       <TextField
-        label="מה קרה?"
+        label="או לכתוב מה קרה"
         multiline
         value={acc.description}
         onChange={(v) => set({ description: v })}
         placeholder="לדוגמה: עמדתי ברמזור אדום, והרכב השני נכנס בי מאחור."
-        hint="בהמשך יהיה אפשר גם להקליט בקול."
+        hint="אפשר גם וגם. ההקלטה נשמרת בטלפון בלבד."
       />
+      <VoiceNote owner={voice} kind="otherSaid" label="להקליט מה הנהג השני אמר (לא חובה)" />
       <TextField
         label="מה הנהג השני אמר? (לא חובה)"
         multiline

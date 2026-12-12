@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from 'react'
+import { navigate } from '../router.js'
+import { BottomBar, Screen, ScreenTitle } from '../components/ui.jsx'
+import { SavedNote, TextField } from '../components/fields.jsx'
+import InstallGuide from '../components/InstallGuide.jsx'
+import { getProfile, saveProfile } from '../lib/db.js'
+import { backupFileName, exportBackup, importBackup } from '../lib/backup.js'
+import { shareFile } from '../lib/report.js'
+
+export default function Settings() {
+  const [p, setP] = useState(null)
+  const ref = useRef(null)
+  const fileRef = useRef(null)
+  const [backupMsg, setBackupMsg] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    getProfile().then((x) => {
+      ref.current = x
+      setP(x)
+    })
+  }, [])
+
+  const update = (field) => (value) => {
+    const next = { ...ref.current, [field]: value }
+    ref.current = next
+    setP(next)
+    saveProfile(next)
+  }
+
+  const doBackup = async () => {
+    setBusy(true)
+    setBackupMsg(null)
+    try {
+      const how = await shareFile(await exportBackup(), backupFileName(), 'גיבוי רגע אחרי')
+      if (how !== 'cancelled') setBackupMsg({ ok: true, text: 'הגיבוי מוכן. כדאי לשמור אותו במקום בטוח (למשל לשלוח לעצמי במייל).' })
+    } catch {
+      setBackupMsg({ ok: false, text: 'משהו השתבש בהכנת הגיבוי. אפשר לנסות שוב.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const doRestore = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setBackupMsg(null)
+    try {
+      const { accidents } = await importBackup(file)
+      const what = accidents === 1 ? 'נוספה תאונה אחת' : accidents === 0 ? 'לא היו תאונות בגיבוי' : `נוספו ${accidents} תאונות`
+      setBackupMsg({ ok: true, text: `השחזור הצליח: ${what}, והפרטים שלי הושלמו.` })
+      getProfile().then((x) => {
+        ref.current = x
+        setP(x)
+      })
+    } catch {
+      setBackupMsg({ ok: false, text: 'הקובץ הזה לא נראה כמו גיבוי של "רגע אחרי".' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!p) return <Screen><p className="loading">רגע...</p></Screen>
+
+  return (
+    <Screen withBottomBar>
+      <ScreenTitle title="הגדרות" explain="דברים שמסדרים פעם אחת, בזמן רגוע." />
+
+      <section className="form">
+        <p className="sub-form-title">👪 בן משפחה שיעזור</p>
+        <p className="field-hint">אחרי תאונה יופיע כפתור לשלוח לו את כל הפרטים בוואטסאפ, בלחיצה אחת.</p>
+        <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: שחר" />
+        <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title">📲 התקנה במסך הבית</p>
+        <p className="field-hint">ככה האפליקציה נפתחת בלחיצה ועובדת גם בלי אינטרנט.</p>
+        <InstallGuide />
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title">💾 גיבוי</p>
+        <p className="field-hint">קובץ אחד עם כל התאונות, הפרטים והתמונות – למקרה שמחליפים טלפון.</p>
+        <button type="button" className="big-action secondary" onClick={doBackup} disabled={busy}>
+          <span aria-hidden="true">💾</span> ליצור קובץ גיבוי
+        </button>
+        <button type="button" className="big-action secondary" onClick={() => fileRef.current.click()} disabled={busy}>
+          <span aria-hidden="true">📂</span> לשחזר מגיבוי
+        </button>
+        <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={doRestore} />
+        <p className="field-hint">שחזור רק מוסיף – הוא לא מוחק שום דבר שכבר בטלפון.</p>
+        {backupMsg && <p className={backupMsg.ok ? 'summary-ok' : 'field-warning'} role="status">{backupMsg.text}</p>}
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title">🔒 פרטיות</p>
+        <ul className="privacy-list">
+          <li>כל הפרטים, התמונות וההקלטות נשמרים רק בטלפון הזה.</li>
+          <li>שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).</li>
+          <li>קריאת המסמכים נעשית בתוך הטלפון, גם בלי אינטרנט.</li>
+          <li>המפה והכתובת משתמשות באינטרנט (OpenStreetMap) – נשלח רק המיקום, בלי פרטים אישיים.</li>
+        </ul>
+      </section>
+
+      <SavedNote />
+      <BottomBar onBack={() => navigate('/')} />
+    </Screen>
+  )
+}

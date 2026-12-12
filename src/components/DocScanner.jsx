@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import CornerEditor from './CornerEditor.jsx'
+import { OcrNote } from './fields.jsx'
 import { addPhoto, canvasToBlob, deletePhoto, imageToCanvas, loadImage, rotateCanvas, usePhotoUrls } from '../lib/photos.js'
 import { checkQuality, defaultCorners, detectCorners, loadOpenCv, warpAndEnhance } from '../lib/scanner.js'
 
 // Scan one side of a document: take a photo → the app finds the edges, straightens
 // and sharpens it → "clear – save" / "take again" / "fix the frame" / "rotate".
-export default function DocScanner({ owner, kind, label, photos }) {
+export default function DocScanner({ owner, kind, label, photos, onSaved, ocrStatus }) {
   const saved = photos.filter((p) => p.kind === kind)
   const urls = usePhotoUrls(saved)
   const inputRef = useRef(null)
@@ -67,6 +68,7 @@ export default function DocScanner({ owner, kind, label, photos }) {
     const blob = await canvasToBlob(work.result, 0.88)
     await addPhoto(owner, kind, blob, { replace: true })
     close()
+    if (onSaved) onSaved(kind, blob) // read the details from the scan, in the background
   }
 
   const rotate = () => setWork({ ...work, result: rotateCanvas(work.result) })
@@ -101,6 +103,7 @@ export default function DocScanner({ owner, kind, label, photos }) {
           </div>
         </div>
       )}
+      {saved.length > 0 && <OcrNote status={ocrStatus} />}
 
       {stage !== 'idle' && (
         <div className="overlay" role="dialog" aria-label={label}>

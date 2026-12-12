@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { formatDateTime } from '../lib/format.js'
+import { mapLink } from '../lib/location.js'
 import { usePhotoUrls } from '../lib/photos.js'
+import ShareBox from '../components/ShareBox.jsx'
 
 // Which important details are still missing, per step. Never blocks finishing.
 // A scanned document counts: if the licence is photographed, the typed details can wait.
-export function missingBySection(acc, photos = []) {
+export function missingBySection(acc, photos = [], voices = []) {
   const has = (kind) => photos.some((p) => p.kind === kind)
-  const licence = has('driverLicenseFront')
+  const licence = has('driverLicenseFront') || has('driverIdCard')
   const sections = [
     { step: 1, title: 'בטיחות', missing: acc.injured ? [] : ['האם מישהו נפגע'] },
     { step: 2, title: 'מתי ואיפה', missing: [!acc.when && 'מתי', !acc.place && !acc.coords && 'איפה'].filter(Boolean) },
@@ -26,7 +28,7 @@ export function missingBySection(acc, photos = []) {
       missing: [!has('insurance') && !acc.insurance.policy && 'צילום תעודת הביטוח או מספר הפוליסה'].filter(Boolean)
     },
     { step: 6, title: 'צילומים', missing: [!has('otherDamage') && 'הנזק ברכב השני', !has('myDamage') && 'הנזק ברכב שלנו'].filter(Boolean) },
-    { step: 8, title: 'מה קרה', missing: acc.description ? [] : ['תיאור התאונה'] }
+    { step: 8, title: 'מה קרה', missing: acc.description || voices.some((v) => v.kind === 'description') ? [] : ['תיאור התאונה (בכתב או בקול)'] }
   ]
   return sections
 }
@@ -57,9 +59,9 @@ function Row({ label, value }) {
   )
 }
 
-export default function SummaryStep({ acc, photos, goToStep, onDelete }) {
+export default function SummaryStep({ acc, photos, voices = [], goToStep, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const sections = missingBySection(acc, photos)
+  const sections = missingBySection(acc, photos, voices)
   const missingCount = sections.reduce((n, s) => n + s.missing.length, 0)
 
   return (
@@ -88,6 +90,11 @@ export default function SummaryStep({ acc, photos, goToStep, onDelete }) {
         <p className="details-title">מה נאסף עד עכשיו</p>
         <Row label="מתי" value={formatDateTime(acc.when)} />
         <Row label="איפה" value={[acc.place || (acc.coords && 'מיקום GPS נשמר'), acc.placeNotes].filter(Boolean).join(' – ')} />
+        {acc.coords && (
+          <div className="detail-row">
+            <a href={mapLink(acc.coords)} target="_blank" rel="noreferrer">📍 לראות את המקום במפה</a>
+          </div>
+        )}
         <Row label="פצועים" value={acc.injured === 'yes' ? 'כן' : acc.injured === 'no' ? 'לא' : ''} />
         <Row label="הנהג השני" value={acc.driver.name} />
         <Row label="טלפון" value={acc.driver.phone} />
@@ -99,11 +106,12 @@ export default function SummaryStep({ acc, photos, goToStep, onDelete }) {
         <Row label="ביטוח" value={[acc.insurance.company, acc.insurance.policy && `פוליסה ${acc.insurance.policy}`].filter(Boolean).join(', ')} />
         <Row label="עדים" value={acc.witnesses.filter((w) => w.name || w.phone).map((w) => [w.name, w.phone].filter(Boolean).join(' ')).join(' · ')} />
         <Row label="מה קרה" value={acc.description} />
+        <Row label="הקלטות קוליות" value={voices.length ? `${voices.length} (שמורות בטלפון)` : ''} />
       </div>
 
       <PhotoGrid photos={photos} />
 
-      <p className="coming-note">בשלב הבא יתווסף כאן כפתור לשליחת דוח מסודר בוואטסאפ.</p>
+      <ShareBox acc={acc} photos={photos} />
 
       <div className="delete-area">
         {!confirmDelete ? (

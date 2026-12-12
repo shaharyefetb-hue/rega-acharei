@@ -66,7 +66,7 @@ export async function listAccidents() {
 
 export async function deleteAccident(id) {
   await db.transaction('rw', db.accidents, db.photos, async () => {
-    await db.photos.where('owner').equals(`acc:${id}`).delete()
+    await db.photos.where('owner').anyOf(`acc:${id}`, `acc:${id}:voice`).delete()
     await db.accidents.delete(id)
   })
 }
