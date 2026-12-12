@@ -1,0 +1,86 @@
+import Dexie from 'dexie'
+
+// Everything is stored only on this phone (IndexedDB). Nothing is sent anywhere.
+export const db = new Dexie('rega-acharei')
+db.version(1).stores({
+  accidents: '++id, updatedAt, status',
+  profile: 'id'
+})
+
+// Ask the browser not to clear our data when the phone is low on space.
+export async function requestPersistentStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persist) await navigator.storage.persist()
+  } catch {
+    // Not supported – the app still works.
+  }
+}
+
+function nowLocal() {
+  const d = new Date()
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
+  return d.toISOString().slice(0, 16) // "YYYY-MM-DDTHH:mm" for <input type="datetime-local">
+}
+
+export function emptyAccident() {
+  const now = Date.now()
+  return {
+    createdAt: now,
+    updatedAt: now,
+    status: 'draft',
+    injured: null,
+    when: nowLocal(),
+    place: '',
+    placeNotes: '',
+    driver: { name: '', idNumber: '', license: '', phone: '', address: '' },
+    car: { plate: '', make: '', model: '', color: '', driverIsOwner: null, ownerName: '', ownerId: '', ownerPhone: '' },
+    insurance: { company: '', policy: '', agentName: '', agentPhone: '' },
+    witnesses: [],
+    description: '',
+    otherSaid: ''
+  }
+}
+
+export async function createAccident() {
+  return db.accidents.add(emptyAccident())
+}
+
+export async function getAccident(id) {
+  return db.accidents.get(id)
+}
+
+export async function saveAccident(accident) {
+  await db.accidents.put({ ...accident, updatedAt: Date.now() })
+}
+
+export async function listAccidents() {
+  return db.accidents.orderBy('updatedAt').reverse().toArray()
+}
+
+export async function deleteAccident(id) {
+  await db.accidents.delete(id)
+}
+
+// An unfinished accident from the last 12 hours, to offer "continue where you stopped".
+export async function findRecentDraft() {
+  const since = Date.now() - 12 * 60 * 60 * 1000
+  const all = await db.accidents.where('updatedAt').above(since).reverse().toArray()
+  return all.find((a) => a.status === 'draft') || null
+}
+
+export function emptyProfile() {
+  return {
+    id: 'me',
+    name: '', idNumber: '', phone: '', license: '',
+    plate: '', makeModel: '', color: '',
+    insuranceCompany: '', policy: '', agentName: '', agentPhone: ''
+  }
+}
+
+export async function getProfile() {
+  return (await db.profile.get('me')) || emptyProfile()
+}
+
+export async function saveProfile(profile) {
+  await db.profile.put({ ...profile, id: 'me' })
+}

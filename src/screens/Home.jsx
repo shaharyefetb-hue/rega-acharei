@@ -15,7 +15,7 @@ export default function Home() {
         icon="🚨"
         label="קרתה תאונה"
         hint="ללחוץ כאן כדי להתחיל"
-        onClick={() => navigate('/accident/1')}
+        onClick={() => navigate('/accident/start')}
       />
 
       <div className="menu-list">

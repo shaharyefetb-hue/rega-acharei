@@ -10,6 +10,13 @@ export function navigate(path) {
   window.location.hash = path
 }
 
+// Change screen without adding a history entry (so "Back" skips this hop).
+export function replaceRoute(path) {
+  const url = new URL(window.location.href)
+  url.hash = path
+  window.location.replace(url.toString())
+}
+
 export function goBack() {
   window.history.back()
 }

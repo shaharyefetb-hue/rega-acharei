@@ -16,6 +16,7 @@ export default function SafetyStep({ answer, onAnswer }) {
         <button
           type="button"
           className={`choice ${answer === 'no' ? 'selected ok' : ''}`}
+          data-answer="no"
           onClick={() => onAnswer('no')}
           aria-pressed={answer === 'no'}
         >

@@ -1,0 +1,37 @@
+import { useEffect, useRef, useState } from 'react'
+import { navigate, replaceRoute } from '../router.js'
+import { BottomBar, MenuButton, Screen, ScreenTitle } from '../components/ui.jsx'
+import { createAccident, findRecentDraft } from '../lib/db.js'
+import { formatDateTime } from '../lib/format.js'
+
+// "An accident happened": if there is an unfinished accident from the last hours,
+// offer to continue it; otherwise start a new one right away.
+export default function StartAccident() {
+  const [draft, setDraft] = useState(undefined)
+  const started = useRef(false)
+
+  const startNew = async () => {
+    const id = await createAccident()
+    replaceRoute(`/accident/${id}/1`)
+  }
+
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    findRecentDraft().then((d) => {
+      if (d) setDraft(d)
+      else startNew()
+    })
+  }, [])
+
+  if (!draft) return <Screen><p className="loading">רגע...</p></Screen>
+
+  return (
+    <Screen withBottomBar>
+      <ScreenTitle title="להמשיך מאיפה שעצרנו?" explain={`יש תאונה שהתחלנו למלא ${formatDateTime(draft.createdAt)}.`} />
+      <MenuButton icon="▶️" label="להמשיך את התאונה הזאת" onClick={() => replaceRoute(`/accident/${draft.id}/1`)} />
+      <MenuButton icon="🆕" label="זו תאונה חדשה" hint="להתחיל מההתחלה" onClick={startNew} />
+      <BottomBar onBack={() => navigate('/')} />
+    </Screen>
+  )
+}

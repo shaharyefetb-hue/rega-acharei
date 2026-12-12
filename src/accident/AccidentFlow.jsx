@@ -1,20 +1,81 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { goBack, navigate } from '../router.js'
 import { BottomBar, ComingSoon, HelpBox, ProgressBar, Screen, ScreenTitle } from '../components/ui.jsx'
+import { SavedNote } from '../components/fields.jsx'
+import { deleteAccident, getAccident, saveAccident } from '../lib/db.js'
 import { STEPS } from './steps.js'
 import SafetyStep from './SafetyStep.jsx'
+import SummaryStep from './SummaryStep.jsx'
+import { DescriptionStep, InsuranceStep, OtherCarStep, OtherDriverStep, WhenWhereStep, WitnessesStep } from './StepForms.jsx'
 
-export default function AccidentFlow({ stepNumber }) {
-  // Kept in memory for now; stage 2 saves everything to the phone automatically.
-  const [injured, setInjured] = useState(null)
+const FORMS = {
+  'when-where': WhenWhereStep,
+  'other-driver': OtherDriverStep,
+  'other-car': OtherCarStep,
+  insurance: InsuranceStep,
+  witnesses: WitnessesStep,
+  description: DescriptionStep
+}
+
+export default function AccidentFlow({ accidentId, stepNumber }) {
+  const [acc, setAcc] = useState(undefined) // undefined = loading, null = not found
+  const accRef = useRef(null)
+
+  useEffect(() => {
+    let alive = true
+    getAccident(accidentId).then((a) => {
+      if (!alive) return
+      accRef.current = a || null
+      setAcc(a || null)
+    })
+    return () => { alive = false }
+  }, [accidentId])
+
+  // Every change is saved to the phone immediately – there is no "save" button.
+  const set = (changes) => {
+    const updated = { ...accRef.current, ...changes }
+    accRef.current = updated
+    setAcc(updated)
+    saveAccident(updated)
+  }
+  const setIn = (section, field, value) => set({ [section]: { ...accRef.current[section], [field]: value } })
+
+  if (acc === undefined) return <Screen><p className="loading">רגע...</p></Screen>
+  if (acc === null) {
+    return (
+      <Screen withBottomBar>
+        <ScreenTitle title="התאונה לא נמצאה" explain="אולי היא נמחקה." />
+        <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" />
+      </Screen>
+    )
+  }
 
   const index = Math.min(Math.max(stepNumber, 1), STEPS.length) - 1
   const step = STEPS[index]
   const isFirst = index === 0
   const isLast = index === STEPS.length - 1
+  const base = `/accident/${accidentId}`
 
-  const next = () => navigate(isLast ? '/' : `/accident/${index + 2}`)
+  const next = () => {
+    if (isLast) {
+      set({ status: 'done' })
+      navigate('/history')
+    } else {
+      navigate(`${base}/${index + 2}`)
+    }
+  }
   const back = () => (isFirst ? navigate('/') : goBack())
+  const remove = async () => {
+    await deleteAccident(accidentId)
+    navigate('/history')
+  }
+
+  const Form = FORMS[step.id]
+  let content
+  if (step.id === 'safety') content = <SafetyStep answer={acc.injured} onAnswer={(v) => set({ injured: v })} />
+  else if (step.id === 'summary') content = <SummaryStep acc={acc} goToStep={(n) => navigate(`${base}/${n}`)} onDelete={remove} />
+  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} />
+  else content = <ComingSoon items={step.coming} />
 
   return (
     <Screen withBottomBar>
@@ -24,13 +85,8 @@ export default function AccidentFlow({ stepNumber }) {
       <ProgressBar current={index + 1} total={STEPS.length} />
       <ScreenTitle title={step.title} explain={step.explain} />
       <HelpBox key={step.id} text={step.help} />
-
-      {step.id === 'safety' ? (
-        <SafetyStep answer={injured} onAnswer={setInjured} />
-      ) : (
-        <ComingSoon items={step.coming} />
-      )}
-
+      {content}
+      <SavedNote />
       <BottomBar
         onBack={back}
         onNext={next}
