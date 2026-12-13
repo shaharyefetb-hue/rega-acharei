@@ -46,20 +46,24 @@ export function findIds(text) {
 }
 
 // The value of a numbered field on an Israeli licence, e.g. "1. ישראלי" or "ישראלי .1".
-export function numberedField(text, n) {
-  // A "1" at the start of a line is often read as l, I or the Hebrew letter ו.
-  const num = n === 1 ? '[1lIו]' : String(n).replace('.', '\\.')
+// `accept` can reject a value (e.g. a title instead of a name) – then the next match is tried.
+export function numberedField(text, n, accept = () => true) {
+  // A "1" with its dot is sometimes read as "l." "I." or "ו." – only together with the dot,
+  // because ו is also a common first letter of Hebrew words.
+  const key = String(n)
+  const num = key === '1' ? '(?:1|[lIו](?=[.,:]))' : key
   const patterns = [
     new RegExp(`^${num}\\s*[.,:]\\s*(.+)$`),
-    new RegExp(`^${num}[.,:]?([א-ת].*)$`), // no space at all: "1.ישראלי"
     new RegExp(`^${num}\\s+([^\\d\\s].*)$`), // the dot was not read: "8 הרצל 10"
-    new RegExp(`^(.+?)\\s*[.,:]\\s*${num}$`),
-    new RegExp(`^(.+?)\\s+${num}\\s*[.,:]?$`)
+    new RegExp(`^(.+?)\\s*[.,:]\\s*${num}$`) // right-to-left reading: "ישראלי .1"
   ]
+  // "4a" / "4d" share a row with another field: they may appear in the middle of a line.
+  if (/^4[a-d]$/.test(key)) patterns.push(new RegExp(`(?:^|\\s)${key}\\s*[.,:]\\s*(.+)$`, 'i'))
   for (const line of lines(text)) {
+    if (TITLE_WORDS.test(line) && !/\d/.test(line)) continue // the card's printed titles
     for (const p of patterns) {
       const m = line.match(p)
-      if (m) return m[1].trim()
+      if (m && accept(m[1].trim())) return m[1].trim()
     }
   }
   return ''
@@ -148,25 +152,148 @@ function cleanText(s) {
 
 // ---------- per document ----------
 
-export function parseDrivingLicence(raw) {
-  const text = fixDigits(raw)
-  const surname = hebrewPart(numberedField(text, 1))
-  const first = hebrewPart(numberedField(text, 2))
-  const ids = findIds(text)
-  // Licence number: field 5 (5–8 digits), and not the ID number.
-  let licence = digitsOnly(numberedField(text, 5))
-  if (licence.length < 5 || licence.length > 8 || ids.includes(licence.padStart(9, '0'))) licence = ''
-  const address = cleanText(numberedField(text, 8))
+// ---------- Israeli driving licence, by its legend ----------
+// Front side (as printed on the card – the field number is to the LEFT of its value):
+//   title: "רשיון נהיגה DRIVING LICENCE", "מדינת ישראל STATE OF ISRAEL" – never a field
+//   1. surname   2. first name   3. date of birth
+//   4a. issue date   4b. expiry date   4d. "ID" + ID number   (4b and 4d share a row)
+//   5. licence number (a second number may follow on the same row)
+//   8. address   9. licence categories (e.g. "A2 B")
+
+// Words that belong to the card's printed titles, never to a name.
+const TITLE_WORDS = /מדינת|רשיון|רישיון|נהיגה|משרד|התחבורה|STATE OF|DRIVING|LICEN[CS]E/i
+
+function nameOnly(s) {
+  const v = hebrewPart(s)
+  return v && !TITLE_WORDS.test(v) ? v : ''
+}
+
+const asText = (input) => (typeof input === 'string' ? input : input?.text || '')
+
+// The first run of 5–8 digits in a value (field 5 may be followed by another number).
+function firstNumber(value, min = 5, max = 8) {
+  for (const run of value.match(/\d[\d -]*\d/g) || []) {
+    const d = digitsOnly(run)
+    if (d.length >= min && d.length <= max) return d
+    if (d.length > max) {
+      // Two numbers read as one ("1234567 89"): take the part before the first space.
+      const head = digitsOnly(run.split(/\s+/)[0])
+      if (head.length >= min && head.length <= max) return head
+    }
+  }
+  return ''
+}
+
+// A word that is a field marker: "1." "4d." "4d.ID" "4a.23.03.2018" "5." (OCR may drop or swap the dot).
+// "1." "4d.ID" "4a.23.03.2018" or, read right to left, ".1". A bare digit is NOT a marker ("הגפן 4").
+const MARKER = /^(?:([1-9]|4\s?[abcd])[.,:·]+|[.,:·]([1-9]|4[abcd])$|(4[abcd])[.,:·]?)(.*)$/i
+
+function markerOf(word) {
+  const t = fixDigits(word.text).replace(/^[lI|](?=[.,:])/, '1')
+  // Read right to left, the value and the number can come out glued: "כהן.1"
+  const glued = /^([א-ת][^.,:]*)[.,:]([1-9]|4[a-d])$/i.exec(t)
+  if (glued) return { key: glued[2].toLowerCase(), rest: glued[1].trim() }
+  const m = MARKER.exec(t)
+  if (!m) return null
+  const key = (m[1] || m[2] || m[3]).replace(/\s/g, '').toLowerCase()
+  return { key, rest: (m[4] || '').trim() }
+}
+
+const hasHebrew = (s) => /[א-ת]/.test(s)
+
+// Reads the numbered fields from word positions: for every marker, the words to its
+// right on the same row, up to a big gap or the next marker.
+export function licenceFieldsFromLayout(pass) {
+  const words = pass.words
+    .map((w) => ({ ...w, text: w.text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim() }))
+    .filter((w) => w.text)
+    .map((w) => ({ ...w, marker: markerOf(w) }))
+  if (!words.length) return {}
+  const heights = words.map((w) => w.y1 - w.y0).sort((a, b) => a - b)
+  const h = heights[Math.floor(heights.length / 2)] || 20
+  const fields = {}
+  for (const m of words) {
+    if (!m.marker || fields[m.marker.key]) continue
+    const cy = (m.y0 + m.y1) / 2
+    const row = words
+      .filter((w) => w !== m && w.x0 >= m.x0 + (m.x1 - m.x0) * 0.5 && Math.abs((w.y0 + w.y1) / 2 - cy) < h * 0.6)
+      .sort((a, b) => a.x0 - b.x0)
+    const value = []
+    let right = m.x1
+    for (const w of row) {
+      if (w.marker && !hasHebrew(w.text)) break // the next field on the same row (e.g. 4d after 4b)
+      if (w.x0 - right > h * 3) break
+      value.push(w)
+      right = Math.max(right, w.x1)
+    }
+    // Hebrew is read right to left: order those words from the right.
+    const ordered = value.some((w) => hasHebrew(w.text)) ? [...value].sort((a, b) => b.x0 - a.x0) : value
+    const text = [m.marker.rest, ...ordered.map((w) => w.text)].filter(Boolean).join(' ')
+    const confs = value.map((w) => w.conf).filter((c) => typeof c === 'number')
+    const conf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : m.conf ?? 50
+    if (text) fields[m.marker.key] = { text, conf, words: value.length ? [m.marker.rest, ...value.map((w) => w.text)] : [m.marker.rest] }
+  }
+  return fields
+}
+
+function fromLayout(input) {
+  const out = { surname: '', first: '', idNumber: '', license: '', address: '' }
+  const best = { surname: -1, first: -1 }
+  for (const pass of input?.passes || []) {
+    const f = licenceFieldsFromLayout(pass)
+    // Names: when the two readings disagree, keep the one the reader was surer of.
+    for (const [key, field] of [['1', 'surname'], ['2', 'first']]) {
+      const v = nameOnly(f[key]?.text || '')
+      const conf = f[key]?.conf ?? 0
+      if (v && conf > best[field]) {
+        out[field] = v
+        best[field] = conf
+      }
+    }
+    if (!out.idNumber && f['4d']) out.idNumber = findIds(fixDigits(f['4d'].text))[0] || ''
+    // Field 5: the number right next to the marker.
+    if (!out.license && f['5']) out.license = firstNumber(fixDigits(f['5'].words.filter(Boolean)[0] || '')) || firstNumber(fixDigits(f['5'].text))
+    if (!out.address && f['8']) {
+      const a = cleanText(f['8'].text)
+      if (a.length >= 4 && hasHebrew(a)) out.address = a
+    }
+  }
+  return out
+}
+
+function fromText(raw) {
+  const text = fixDigits(asText(raw))
+  const surname = nameOnly(numberedField(text, 1, nameOnly))
+  const first = nameOnly(numberedField(text, 2, nameOnly))
+  const ids = findIds(numberedField(text, '4d', (v) => findIds(v).length > 0)).concat(findIds(text))
+  const address = cleanText(numberedField(text, 8, (v) => hasHebrew(v) && v.length >= 4))
   return {
-    name: [first, surname].filter(Boolean).join(' '),
+    surname,
+    first,
     idNumber: ids[0] || '',
-    license: licence,
-    address: address.length >= 4 ? address : ''
+    license: firstNumber(numberedField(text, 5, (v) => !!firstNumber(v))),
+    address: address.length >= 4 && hasHebrew(address) ? address : ''
   }
 }
 
+// Positions first (most reliable), then the plain text for anything still missing.
+export function parseDrivingLicence(input) {
+  const layout = fromLayout(input)
+  const text = fromText(asText(input))
+  const r = {
+    // Surname (1) and first name (2) are taken separately, each from wherever it was read.
+    name: [layout.first || text.first, layout.surname || text.surname].filter(Boolean).join(' '),
+    idNumber: layout.idNumber || text.idNumber,
+    license: layout.license || text.license,
+    address: layout.address || text.address
+  }
+  // The licence number is never the ID number.
+  if (r.license && r.idNumber && r.license.padStart(9, '0') === r.idNumber) r.license = ''
+  return r
+}
+
 export function parseIdCard(raw) {
-  const text = fixDigits(raw)
+  const text = fixDigits(asText(raw))
   const surname = hebrewPart(valueAfter(text, ['שם המשפחה', 'שם משפחה']))
   const first = hebrewPart(valueAfter(text, ['שם פרטי']))
   return {
@@ -176,7 +303,7 @@ export function parseIdCard(raw) {
 }
 
 export function parseCarLicence(raw) {
-  const text = fixDigits(raw)
+  const text = fixDigits(asText(raw))
   const ids = findIds(text)
   const word = (labels) => {
     const v = hebrewPart(valueAfter(text, labels)) || cleanText(valueAfter(text, labels)).split(' ').slice(0, 3).join(' ')
@@ -193,7 +320,7 @@ export function parseCarLicence(raw) {
 }
 
 export function parseInsurance(raw) {
-  const text = fixDigits(raw)
+  const text = fixDigits(asText(raw))
   return {
     company: findCompany(text),
     policy: findPolicy(text),
@@ -202,6 +329,6 @@ export function parseInsurance(raw) {
 }
 
 export function parsePlatePhoto(raw) {
-  const text = fixDigits(raw)
+  const text = fixDigits(asText(raw))
   return { plate: findPlate(text, { preferLabel: false }) }
 }

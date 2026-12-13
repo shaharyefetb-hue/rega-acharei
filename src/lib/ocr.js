@@ -104,22 +104,40 @@ function binarize({ canvas, grey }) {
 // Jobs run one after another (one engine, small phone memory).
 let queue = Promise.resolve()
 
-// Reads the document twice – as a grey photo and as clean black-and-white –
-// and returns both texts together; the field finder uses whatever it can find.
-export function readText(blob) {
+// One reading: the text, plus every word with its position on the card
+// (used to read numbered fields like "5." by where they are, not only by text order).
+async function recognize(worker, blob) {
+  const { data } = await worker.recognize(blob, {}, { text: true, blocks: true })
+  const words = []
+  for (const b of data.blocks || []) {
+    for (const p of b.paragraphs || []) {
+      for (const l of p.lines || []) {
+        for (const w of l.words || []) {
+          if (w.text && w.text.trim()) words.push({ text: w.text.trim(), conf: w.confidence, ...w.bbox })
+        }
+      }
+    }
+  }
+  return { text: data.text || '', words }
+}
+
+// Reads the document twice – as a grey photo and as clean black-and-white.
+// Returns { text, passes }: all text together, and each reading's words with positions.
+export function readDocument(blob) {
   const job = queue.then(async () => {
     const worker = await getWorker()
     const img = await loadImage(blob)
     const base = toGrey(img)
     const bw = binarize(base)
-    const greyBlob = await canvasToBlob(paint(base, base.grey), 0.92)
-    const first = (await worker.recognize(greyBlob)).data.text || ''
-    const bwBlob = await canvasToBlob(paint(base, bw), 0.92)
-    const second = (await worker.recognize(bwBlob)).data.text || ''
-    const text = `${first}\n${second}`
-    // For troubleshooting only: keeps the last text in memory when switched on by hand.
-    if (localStorage.getItem('ocrDebug')) window.__ocrText = text
-    return text
+    const first = await recognize(worker, await canvasToBlob(paint(base, base.grey), 0.92))
+    const second = await recognize(worker, await canvasToBlob(paint(base, bw), 0.92))
+    const doc = {
+      text: `${first.text}\n${second.text}`,
+      passes: [first, second].map((p) => ({ words: p.words, width: base.canvas.width, height: base.canvas.height }))
+    }
+    // For troubleshooting only: keeps the last reading in memory when switched on by hand.
+    if (localStorage.getItem('ocrDebug')) window.__ocrDoc = doc
+    return doc
   })
   queue = job.catch(() => {})
   return job
