@@ -1,0 +1,38 @@
+import { useRef, useState } from 'react'
+import { readText } from './ocr.js'
+import { canReadKind } from './autofill.js'
+
+// After a scan is saved: read its text on the phone and fill empty fields.
+// get() returns the current record, apply(changes) saves changes,
+// autofill(record, kind, text, options) decides what to fill.
+export function useScanReader({ get, apply, autofill }) {
+  const [ocr, setOcr] = useState({})
+  const lastText = useRef({})
+  const setFor = (kind, status) => setOcr((s) => ({ ...s, [kind]: status }))
+
+  const onScan = async (kind, blob) => {
+    if (!canReadKind(kind)) return
+    setFor(kind, { state: 'reading' })
+    try {
+      const text = await readText(blob)
+      lastText.current[kind] = text
+      const { changes, filled, skipped } = autofill(get(), kind, text)
+      if (filled.length) apply(changes)
+      setFor(kind, { state: filled.length ? 'done' : 'none', filled, skipped, text })
+    } catch (err) {
+      console.warn('ocr failed', err)
+      setFor(kind, { state: 'error', error: String(err?.message || err).slice(0, 80), skipped: [] })
+    }
+  }
+
+  // "Replace with the details from the scan" – also overwrites fields that were already filled.
+  const onReplace = (kind) => {
+    const text = lastText.current[kind]
+    if (text == null) return
+    const { changes, filled } = autofill(get(), kind, text, { overwrite: true })
+    if (filled.length) apply(changes)
+    setFor(kind, { state: 'done', filled: filled.length ? filled : ['אין שינוי'], skipped: [], text })
+  }
+
+  return { ocr, onScan, onReplace }
+}

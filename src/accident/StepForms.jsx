@@ -137,12 +137,12 @@ export function WhenWhereStep({ acc, set, getAcc }) {
   )
 }
 
-export function OtherDriverStep({ acc, setIn, owner, photos, onScan, ocr }) {
+export function OtherDriverStep({ acc, setIn, owner, photos, onScan, onReplace, ocr }) {
   const d = acc.driver
   const up = (field) => (v) => setIn('driver', field, v)
   const auto = (field) => !!acc.autoFilled?.[`driver.${field}`]
   const scan = (kind, label) => (
-    <DocScanner owner={owner} kind={kind} label={label} photos={photos} onSaved={onScan} ocrStatus={ocr?.[kind]} />
+    <DocScanner owner={owner} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr?.[kind]} />
   )
   return (
     <section className="form">
@@ -160,15 +160,15 @@ export function OtherDriverStep({ acc, setIn, owner, photos, onScan, ocr }) {
   )
 }
 
-export function OtherCarStep({ acc, setIn, owner, photos, onScan, ocr }) {
+export function OtherCarStep({ acc, setIn, owner, photos, onScan, onReplace, ocr }) {
   const c = acc.car
   const up = (field) => (v) => setIn('car', field, v)
   const auto = (field) => !!acc.autoFilled?.[`car.${field}`]
   return (
     <section className="form">
       <p className="sub-form-title">מצלמים את רישיון הרכב – הפרטים יתמלאו לבד:</p>
-      <DocScanner owner={owner} kind="carLicense" label="רישיון הרכב" photos={photos} onSaved={onScan} ocrStatus={ocr?.carLicense} />
-      <PhotoShot owner={owner} kind="otherPlate" icon="🔢" label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} onAdded={onScan} ocrStatus={ocr?.otherPlate} />
+      <DocScanner owner={owner} kind="carLicense" label="רישיון הרכב" photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr?.carLicense} />
+      <PhotoShot owner={owner} kind="otherPlate" icon="🔢" label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} onAdded={onScan} onReplace={onReplace} ocrStatus={ocr?.otherPlate} />
       <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
       <TextField label="מספר הרכב (לוחית רישוי)" inputMode="numeric" value={c.plate} onChange={up('plate')} placeholder="לדוגמה: 12-345-67" auto={auto('plate')} />
       <TextField label="סוג הרכב" value={c.make} onChange={up('make')} placeholder="לדוגמה: טויוטה" auto={auto('make')} />
@@ -187,15 +187,15 @@ export function OtherCarStep({ acc, setIn, owner, photos, onScan, ocr }) {
   )
 }
 
-export function InsuranceStep({ acc, setIn, owner, photos, onScan, ocr }) {
+export function InsuranceStep({ acc, setIn, owner, photos, onScan, onReplace, ocr }) {
   const i = acc.insurance
   const up = (field) => (v) => setIn('insurance', field, v)
   const auto = (field) => !!acc.autoFilled?.[`insurance.${field}`]
   return (
     <section className="form">
       <p className="sub-form-title">מצלמים את תעודת הביטוח – הפרטים יתמלאו לבד:</p>
-      <DocScanner owner={owner} kind="insurance" label="תעודת ביטוח חובה" photos={photos} onSaved={onScan} ocrStatus={ocr?.insurance} />
-      <DocScanner owner={owner} kind="insuranceExtra" label="פוליסת מקיף / צד ג' (אם יש)" photos={photos} onSaved={onScan} ocrStatus={ocr?.insuranceExtra} />
+      <DocScanner owner={owner} kind="insurance" label="תעודת ביטוח חובה" photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr?.insurance} />
+      <DocScanner owner={owner} kind="insuranceExtra" label="פוליסת מקיף / צד ג' (אם יש)" photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr?.insuranceExtra} />
       <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
       <TextField label="חברת הביטוח" value={i.company} onChange={up('company')} list="insurance-companies" hint="אפשר להתחיל להקליד ולבחור מהרשימה." auto={auto('company')} />
       <datalist id="insurance-companies">
@@ -208,13 +208,13 @@ export function InsuranceStep({ acc, setIn, owner, photos, onScan, ocr }) {
   )
 }
 
-export function PhotosStep({ owner, photos, onScan, ocr }) {
+export function PhotosStep({ owner, photos, onScan, onReplace, ocr }) {
   const doneCount = SHOTS.filter((s) => photos.some((p) => p.kind === s.kind)).length
   return (
     <section className="form">
       <p className="photos-progress">צולמו {doneCount} מתוך {SHOTS.length}</p>
       {SHOTS.map((s) => (
-        <PhotoShot key={s.kind} owner={owner} photos={photos} {...s} onAdded={onScan} ocrStatus={ocr?.[s.kind]} />
+        <PhotoShot key={s.kind} owner={owner} photos={photos} {...s} onAdded={onScan} onReplace={onReplace} ocrStatus={ocr?.[s.kind]} />
       ))}
     </section>
   )

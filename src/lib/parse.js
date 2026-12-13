@@ -14,6 +14,16 @@ function lines(text) {
     .filter(Boolean)
 }
 
+// OCR often confuses look-alike characters inside numbers: O→0, l/I→1, S→5, B→8.
+// Only tokens that are mostly digits are fixed, so Hebrew and English words stay as they are.
+export function fixDigits(text) {
+  return text.replace(/[0-9OoIl|SB]{5,}/g, (tok) => {
+    const digits = (tok.match(/\d/g) || []).length
+    if (digits / tok.length < 0.6) return tok
+    return tok.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/S/g, '5').replace(/B/g, '8')
+  })
+}
+
 function digitsOnly(s) {
   return s.replace(/\D/g, '')
 }
@@ -37,9 +47,11 @@ export function findIds(text) {
 
 // The value of a numbered field on an Israeli licence, e.g. "1. ישראלי" or "ישראלי .1".
 export function numberedField(text, n) {
-  const num = String(n).replace('.', '\\.')
+  // A "1" at the start of a line is often read as l, I or the Hebrew letter ו.
+  const num = n === 1 ? '[1lIו]' : String(n).replace('.', '\\.')
   const patterns = [
     new RegExp(`^${num}\\s*[.,:]\\s*(.+)$`),
+    new RegExp(`^${num}[.,:]?([א-ת].*)$`), // no space at all: "1.ישראלי"
     new RegExp(`^${num}\\s+([^\\d\\s].*)$`), // the dot was not read: "8 הרצל 10"
     new RegExp(`^(.+?)\\s*[.,:]\\s*${num}$`),
     new RegExp(`^(.+?)\\s+${num}\\s*[.,:]?$`)
@@ -136,7 +148,8 @@ function cleanText(s) {
 
 // ---------- per document ----------
 
-export function parseDrivingLicence(text) {
+export function parseDrivingLicence(raw) {
+  const text = fixDigits(raw)
   const surname = hebrewPart(numberedField(text, 1))
   const first = hebrewPart(numberedField(text, 2))
   const ids = findIds(text)
@@ -152,7 +165,8 @@ export function parseDrivingLicence(text) {
   }
 }
 
-export function parseIdCard(text) {
+export function parseIdCard(raw) {
+  const text = fixDigits(raw)
   const surname = hebrewPart(valueAfter(text, ['שם המשפחה', 'שם משפחה']))
   const first = hebrewPart(valueAfter(text, ['שם פרטי']))
   return {
@@ -161,7 +175,8 @@ export function parseIdCard(text) {
   }
 }
 
-export function parseCarLicence(text) {
+export function parseCarLicence(raw) {
+  const text = fixDigits(raw)
   const ids = findIds(text)
   const word = (labels) => {
     const v = hebrewPart(valueAfter(text, labels)) || cleanText(valueAfter(text, labels)).split(' ').slice(0, 3).join(' ')
@@ -177,7 +192,8 @@ export function parseCarLicence(text) {
   }
 }
 
-export function parseInsurance(text) {
+export function parseInsurance(raw) {
+  const text = fixDigits(raw)
   return {
     company: findCompany(text),
     policy: findPolicy(text),
@@ -185,6 +201,7 @@ export function parseInsurance(text) {
   }
 }
 
-export function parsePlatePhoto(text) {
+export function parsePlatePhoto(raw) {
+  const text = fixDigits(raw)
   return { plate: findPlate(text, { preferLabel: false }) }
 }

@@ -48,8 +48,9 @@ export function emptyAccident() {
   }
 }
 
-export async function createAccident() {
-  return db.accidents.add(emptyAccident())
+// practice = a sample accident for learning the app; never offered as a real one.
+export async function createAccident({ practice = false } = {}) {
+  return db.accidents.add({ ...emptyAccident(), practice })
 }
 
 export async function getAccident(id) {
@@ -75,7 +76,7 @@ export async function deleteAccident(id) {
 export async function findRecentDraft() {
   const since = Date.now() - 12 * 60 * 60 * 1000
   const all = await db.accidents.where('updatedAt').above(since).reverse().toArray()
-  return all.find((a) => a.status === 'draft') || null
+  return all.find((a) => a.status === 'draft' && !a.practice) || null
 }
 
 export function emptyProfile() {

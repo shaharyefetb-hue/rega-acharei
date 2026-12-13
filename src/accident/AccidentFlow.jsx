@@ -10,8 +10,8 @@ import { DescriptionStep, InsuranceStep, OtherCarStep, OtherDriverStep, PhotosSt
 import { accidentOwner, usePhotos } from '../lib/photos.js'
 import ReadAloud from '../components/ReadAloud.jsx'
 import { voiceOwner } from '../components/VoiceNote.jsx'
-import { readText } from '../lib/ocr.js'
-import { autofillAccident, canReadKind } from '../lib/autofill.js'
+import { autofillAccident } from '../lib/autofill.js'
+import { useScanReader } from '../lib/useScanReader.js'
 
 const FORMS = {
   'when-where': WhenWhereStep,
@@ -56,20 +56,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   const getAcc = () => accRef.current
 
   // After a scan is saved: read the text from it (on the phone) and fill empty fields.
-  const [ocr, setOcr] = useState({})
-  const onScan = async (kind, blob) => {
-    if (!canReadKind(kind)) return
-    setOcr((s) => ({ ...s, [kind]: { state: 'reading' } }))
-    try {
-      const text = await readText(blob)
-      const { changes, filled } = autofillAccident(accRef.current, kind, text)
-      if (filled.length) set(changes)
-      setOcr((s) => ({ ...s, [kind]: filled.length ? { state: 'done', filled } : { state: 'none' } }))
-    } catch (err) {
-      console.warn('ocr failed', err)
-      setOcr((s) => ({ ...s, [kind]: { state: 'none' } }))
-    }
-  }
+  const { ocr, onScan, onReplace } = useScanReader({ get: getAcc, apply: set, autofill: autofillAccident })
 
   if (acc === undefined) return <Screen><p className="loading">רגע...</p></Screen>
   if (acc === null) {
@@ -111,7 +98,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   let content
   if (step.id === 'safety') content = <SafetyStep acc={acc} set={set} />
   else if (step.id === 'summary') content = <SummaryStep acc={acc} photos={photos} voices={voices} goToStep={(n) => navigate(`${base}/${n}`)} onDelete={remove} />
-  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} voice={voiceOwner(accidentId)} photos={photos} onScan={onScan} ocr={ocr} />
+  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} voice={voiceOwner(accidentId)} photos={photos} onScan={onScan} onReplace={onReplace} ocr={ocr} />
   else content = <ComingSoon items={step.coming} />
 
   return (

@@ -3,7 +3,7 @@ import { addPhoto, compressPhoto, deletePhoto, usePhotoUrls } from '../lib/photo
 import { OcrNote } from './fields.jsx'
 
 // One guided photo task ("the damage on the other car"). Can hold several photos.
-export default function PhotoShot({ owner, kind, label, hint, icon = '📷', photos, onAdded, ocrStatus }) {
+export default function PhotoShot({ owner, kind, label, hint, icon = '📷', photos, onAdded, onReplace, ocrStatus }) {
   const mine = photos.filter((p) => p.kind === kind)
   const urls = usePhotoUrls(mine)
   const inputRef = useRef(null)
@@ -52,7 +52,7 @@ export default function PhotoShot({ owner, kind, label, hint, icon = '📷', pho
         </div>
       )}
 
-      {done && <OcrNote status={ocrStatus} />}
+      {done && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} />}
       <button type="button" className={done ? 'shot-button more' : 'shot-button'} onClick={take} disabled={busy}>
         {busy ? 'שומרים...' : done ? '＋ לצלם עוד' : '📷 לצלם'}
       </button>

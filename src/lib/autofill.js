@@ -33,9 +33,9 @@ export function canReadKind(kind) {
 }
 
 // Returns { changes, filled } for an accident. `filled` = labels of filled fields.
-export function autofillAccident(acc, kind, text) {
+export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
   const parse = parserFor(kind)
-  if (!parse) return { changes: {}, filled: [] }
+  if (!parse) return { changes: {}, filled: [], skipped: [] }
   const r = parse(text)
   const next = {
     driver: { ...acc.driver },
@@ -44,8 +44,15 @@ export function autofillAccident(acc, kind, text) {
   }
   const autoFilled = { ...(acc.autoFilled || {}) }
   const filled = []
+  const skipped = [] // found in the scan, but the field already has something else
   const put = (section, field, value) => {
-    if (!value || next[section][field]) return
+    if (!value) return
+    const label = FIELD_LABELS[`${section}.${field}`]
+    if (next[section][field] && !overwrite) {
+      if (next[section][field] !== value) skipped.push(`${label}: ${value}`)
+      return
+    }
+    if (next[section][field] === value) return
     next[section][field] = value
     autoFilled[`${section}.${field}`] = true
     filled.push(FIELD_LABELS[`${section}.${field}`])
@@ -83,7 +90,7 @@ export function autofillAccident(acc, kind, text) {
   }
   if (parse === parsePlatePhoto) put('car', 'plate', r.plate)
 
-  return { changes: { ...next, autoFilled }, filled }
+  return { changes: { ...next, autoFilled }, filled, skipped }
 }
 
 const PROFILE_LABELS = {
@@ -93,15 +100,21 @@ const PROFILE_LABELS = {
 }
 
 // Same idea for "My details".
-export function autofillProfile(profile, kind, text) {
+export function autofillProfile(profile, kind, text, { overwrite = false } = {}) {
   const parse = parserFor(kind)
-  if (!parse) return { changes: {}, filled: [] }
+  if (!parse) return { changes: {}, filled: [], skipped: [] }
   const r = parse(text)
   const changes = {}
   const autoFilled = { ...(profile.autoFilled || {}) }
   const filled = []
+  const skipped = [] // found in the scan, but the field already has something else
   const put = (field, value) => {
-    if (!value || profile[field]) return
+    if (!value) return
+    if (profile[field] && !overwrite) {
+      if (profile[field] !== value) skipped.push(`${PROFILE_LABELS[field]}: ${value}`)
+      return
+    }
+    if (profile[field] === value) return
     changes[field] = value
     autoFilled[field] = true
     filled.push(PROFILE_LABELS[field])
@@ -121,5 +134,5 @@ export function autofillProfile(profile, kind, text) {
     put('policy', r.policy)
     put('plate', r.plate)
   }
-  return { changes: { ...changes, autoFilled }, filled }
+  return { changes: { ...changes, autoFilled }, filled, skipped }
 }

@@ -64,7 +64,7 @@ export default function NextDays() {
 
   useEffect(() => {
     listAccidents().then((list) => {
-      const latest = [...list].sort((a, b) => b.createdAt - a.createdAt)[0] || null
+      const latest = list.filter((a) => !a.practice).sort((a, b) => b.createdAt - a.createdAt)[0] || null
       ref.current = latest
       setAcc(latest)
     })

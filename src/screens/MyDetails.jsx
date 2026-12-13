@@ -6,7 +6,7 @@ import { getProfile, saveProfile } from '../lib/db.js'
 import { INSURANCE_COMPANIES, isValidIsraeliId } from '../lib/format.js'
 import DocScanner from '../components/DocScanner.jsx'
 import { MY_OWNER, usePhotos, usePhotoUrls } from '../lib/photos.js'
-import { readText } from '../lib/ocr.js'
+import { useScanReader } from '../lib/useScanReader.js'
 import { autofillProfile } from '../lib/autofill.js'
 import { myDetailsText, shareText } from '../lib/report.js'
 
@@ -58,25 +58,11 @@ const SHOW_FIELDS = [
 export function MyDetails() {
   const [p, update, merge, getP] = useProfile()
   const photos = usePhotos(MY_OWNER)
-  const [ocr, setOcr] = useState({})
+  const { ocr, onScan, onReplace } = useScanReader({ get: getP, apply: merge, autofill: autofillProfile })
   if (!p) return <Screen><p className="loading">רגע...</p></Screen>
 
   const idWarning = p.idNumber && !isValidIsraeliId(p.idNumber) ? 'כדאי לבדוק שוב את המספר' : null
   const auto = (field) => !!p.autoFilled?.[field]
-
-  // After a scan is saved: read it on the phone and fill empty fields.
-  const onScan = async (kind, blob) => {
-    setOcr((s) => ({ ...s, [kind]: { state: 'reading' } }))
-    try {
-      const text = await readText(blob)
-      const { changes, filled } = autofillProfile(getP(), kind, text)
-      if (filled.length) merge(changes)
-      setOcr((s) => ({ ...s, [kind]: filled.length ? { state: 'done', filled } : { state: 'none' } }))
-    } catch (err) {
-      console.warn('ocr failed', err)
-      setOcr((s) => ({ ...s, [kind]: { state: 'none' } }))
-    }
-  }
 
   return (
     <Screen withBottomBar>
@@ -88,7 +74,7 @@ export function MyDetails() {
       <section className="form">
         <p className="sub-form-title">1. מצלמים את המסמכים – הפרטים יתמלאו לבד</p>
         {MY_DOCS.map(([kind, label]) => (
-          <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} ocrStatus={ocr[kind]} />
+          <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr[kind]} />
         ))}
 
         <p className="sub-form-title">2. בודקים ומשלימים – עליי</p>

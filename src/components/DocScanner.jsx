@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import CornerEditor from './CornerEditor.jsx'
 import { OcrNote } from './fields.jsx'
+import LiveCamera from './LiveCamera.jsx'
 import { addPhoto, canvasToBlob, deletePhoto, imageToCanvas, loadImage, rotateCanvas, usePhotoUrls } from '../lib/photos.js'
 import { checkQuality, defaultCorners, detectCorners, loadOpenCv, warpAndEnhance } from '../lib/scanner.js'
 
 // Scan one side of a document: take a photo → the app finds the edges, straightens
 // and sharpens it → "clear – save" / "take again" / "fix the frame" / "rotate".
-export default function DocScanner({ owner, kind, label, photos, onSaved, ocrStatus }) {
+export default function DocScanner({ owner, kind, label, photos, onSaved, onReplace, ocrStatus }) {
   const saved = photos.filter((p) => p.kind === kind)
   const urls = usePhotoUrls(saved)
   const inputRef = useRef(null)
-  const [stage, setStage] = useState('idle') // idle | working | review | adjust
+  const [stage, setStage] = useState('idle') // idle | camera | working | review | adjust
   const [work, setWork] = useState(null) // { source, result, corners, warnings, cvOk }
   const [previewUrl, setPreviewUrl] = useState(null)
 
@@ -32,11 +33,34 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, ocrSta
     setPreviewUrl(null)
   }
 
-  const takePhoto = () => {
+  // The scanner's own live camera opens first; the phone's camera app is the fallback.
+  const takePhoto = () => setStage('camera')
+  const useSystemCamera = () => {
+    setStage('idle')
     if (inputRef.current) {
       inputRef.current.value = ''
       inputRef.current.click()
     }
+  }
+
+  // Find the edges (or use the ones found live), straighten and sharpen.
+  const process = async (source, liveCorners) => {
+    setStage('working')
+    try {
+      const { cv } = await loadOpenCv()
+      const corners = detectCorners(cv, source) || liveCorners || null
+      const quality = checkQuality(cv, source)
+      const result = corners ? warpAndEnhance(cv, source, corners, 2200) : source
+      setWork({ source, result, corners: corners || defaultCorners(source.width, source.height), found: !!corners, quality, cvOk: true })
+    } catch (err) {
+      // Scanner could not run – keep the plain photo, it is still useful.
+      console.warn('scanner failed', err)
+      setWork({
+        source, result: source, corners: defaultCorners(source.width, source.height), found: false, quality: null,
+        cvOk: false, cvError: String(err?.message || err).slice(0, 80)
+      })
+    }
+    setStage('review')
   }
 
   const onFile = async (e) => {
@@ -45,23 +69,12 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, ocrSta
     setStage('working')
     let source
     try {
-      source = imageToCanvas(await loadImage(file), 2400)
+      source = imageToCanvas(await loadImage(file), 3000)
     } catch {
       close() // The file could not be read as an image.
       return
     }
-    try {
-      const { cv } = await loadOpenCv()
-      const corners = detectCorners(cv, source)
-      const quality = checkQuality(cv, source)
-      const result = corners ? warpAndEnhance(cv, source, corners) : source
-      setWork({ source, result, corners: corners || defaultCorners(source.width, source.height), found: !!corners, quality, cvOk: true })
-    } catch (err) {
-      // Scanner could not run – keep the plain photo, it is still useful.
-      console.warn('scanner failed', err)
-      setWork({ source, result: source, corners: defaultCorners(source.width, source.height), found: false, quality: null, cvOk: false })
-    }
-    setStage('review')
+    await process(source, null)
   }
 
   const save = async () => {
@@ -86,7 +99,8 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, ocrSta
 
   return (
     <div className="scan-item">
-      <input ref={inputRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
+      {/* No capture attribute: the phone offers both its camera and the gallery. */}
+      <input ref={inputRef} type="file" accept="image/*" hidden onChange={onFile} />
 
       {saved.length === 0 ? (
         <button type="button" className="scan-button" onClick={takePhoto}>
@@ -103,10 +117,19 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, ocrSta
           </div>
         </div>
       )}
-      {saved.length > 0 && <OcrNote status={ocrStatus} />}
+      {saved.length > 0 && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} />}
 
       {stage !== 'idle' && (
         <div className="overlay" role="dialog" aria-label={label}>
+          {stage === 'camera' && (
+            <LiveCamera
+              label={label}
+              onCapture={(canvas, corners) => process(canvas, corners)}
+              onCancel={close}
+              onUseSystemCamera={useSystemCamera}
+            />
+          )}
+
           {stage === 'working' && (
             <div className="overlay-center">
               <div className="spinner" aria-hidden="true" />
@@ -122,6 +145,9 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, ocrSta
               {previewUrl && <img className="scan-preview" src={previewUrl} alt="התוצאה" />}
               {!work.found && work.cvOk && (
                 <p className="field-warning">לא הצלחנו למצוא את שולי המסמך. אפשר ללחוץ "לתקן את המסגרת" או לצלם שוב.</p>
+              )}
+              {!work.cvOk && (
+                <p className="field-warning">הסורק לא הצליח לפעול בטלפון הזה ({work.cvError}) – נשמרת התמונה כמו שהיא.</p>
               )}
               {work.quality?.blurry && <p className="field-warning">התמונה קצת מטושטשת – כדאי לצלם שוב ולהחזיק את הטלפון יציב.</p>}
               {work.quality?.dark && <p className="field-warning">התמונה חשוכה – כדאי לצלם במקום מואר יותר.</p>}

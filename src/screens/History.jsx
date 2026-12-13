@@ -29,8 +29,8 @@ export default function History() {
                   <span aria-hidden="true">📅</span> {formatDateTime(a.when || a.createdAt)}
                 </span>
                 {who && <span className="history-who">{who}</span>}
-                <span className={`status-pill ${a.status === 'done' ? 'done' : 'draft'}`}>
-                  {a.status === 'done' ? 'הושלמה' : 'באמצע מילוי'}
+                <span className={`status-pill ${a.practice ? 'practice' : a.status === 'done' ? 'done' : 'draft'}`}>
+                  {a.practice ? 'תרגול' : a.status === 'done' ? 'הושלמה' : 'באמצע מילוי'}
                 </span>
               </button>
             )

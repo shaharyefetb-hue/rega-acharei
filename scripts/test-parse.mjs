@@ -40,6 +40,13 @@ check('real OCR output from the test licence (missing dot)', () => {
   assert.equal(r.address, 'הרצל 10 חולון')
 })
 
+check('typical OCR mistakes: O for 0, l for 1, ו for 1, no space', () => {
+  const r = parseDrivingLicence('ו. ישראלי ISRAELI\n2.ישראל\n4d. 12345678Z\n4d. l2345678Z\n4d. 1234S6782\n5. 76S432l')
+  assert.equal(r.name, 'ישראל ישראלי')
+  assert.equal(r.idNumber, '123456782')
+  assert.equal(r.license, '7654321')
+})
+
 check('licence number is never the ID', () => {
   const r = parseDrivingLicence('5. 000000018\n4d. 000000018')
   assert.equal(r.license, '')
