@@ -151,7 +151,8 @@ export function OtherDriverStep({ acc, setIn, owner, photos, onScan, onReplace, 
       {scan('driverLicenseBack', 'רישיון נהיגה – צד אחורי')}
       {scan('driverIdCard', 'תעודת זהות (אם אין רישיון)')}
       <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
-      <TextField label="שם מלא" value={d.name} onChange={up('name')} auto={auto('name')} />
+      <TextField label="שם מלא בעברית" value={d.name} onChange={up('name')} auto={auto('name')} />
+      <TextField label="שם מלא באנגלית" dir="ltr" value={d.nameEn || ''} onChange={up('nameEn')} auto={auto('nameEn')} hint="כמו שכתוב ברישיון, מתחת לשם בעברית." />
       <TextField label="טלפון" type="tel" inputMode="tel" value={d.phone} onChange={up('phone')} hint="את הטלפון צריך לשאול – הוא לא מופיע ברישיון." />
       <TextField label="מספר תעודת זהות" inputMode="numeric" value={d.idNumber} onChange={up('idNumber')} warning={idWarning(d.idNumber)} auto={auto('idNumber')} />
       <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={d.license} onChange={up('license')} auto={auto('license')} />

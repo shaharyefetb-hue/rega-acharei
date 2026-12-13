@@ -43,6 +43,7 @@ function useProfile() {
 // The fields shown to the other driver, in order.
 const SHOW_FIELDS = [
   ['name', 'שם'],
+  ['nameEn', 'שם באנגלית'],
   ['phone', 'טלפון'],
   ['idNumber', 'תעודת זהות'],
   ['license', 'רישיון נהיגה'],
@@ -78,7 +79,8 @@ export function MyDetails() {
         ))}
 
         <p className="sub-form-title">2. בודקים ומשלימים – עליי</p>
-        <TextField label="שם מלא" value={p.name} onChange={update('name')} auto={auto('name')} />
+        <TextField label="שם מלא בעברית" value={p.name} onChange={update('name')} auto={auto('name')} />
+        <TextField label="שם מלא באנגלית" dir="ltr" value={p.nameEn || ''} onChange={update('nameEn')} auto={auto('nameEn')} />
         <TextField label="טלפון" type="tel" inputMode="tel" value={p.phone} onChange={update('phone')} />
         <TextField label="מספר תעודת זהות" inputMode="numeric" value={p.idNumber} onChange={update('idNumber')} warning={idWarning} auto={auto('idNumber')} />
         <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={p.license} onChange={update('license')} auto={auto('license')} />

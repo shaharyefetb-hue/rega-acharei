@@ -5,7 +5,8 @@ import { parseCarLicence, parseDrivingLicence, parseIdCard, parseInsurance, pars
 // "filled from the scan – worth checking".
 
 export const FIELD_LABELS = {
-  'driver.name': 'שם',
+  'driver.name': 'שם בעברית',
+  'driver.nameEn': 'שם באנגלית',
   'driver.idNumber': 'תעודת זהות',
   'driver.license': 'מספר רישיון',
   'driver.address': 'כתובת',
@@ -19,7 +20,7 @@ export const FIELD_LABELS = {
   'insurance.policy': 'מספר הפוליסה'
 }
 
-function parserFor(kind) {
+export function parserFor(kind) {
   if (kind === 'driverLicenseFront' || kind === 'driverLicenseBack' || kind === 'myLicenseFront' || kind === 'myLicenseBack') return parseDrivingLicence
   if (kind === 'driverIdCard') return parseIdCard
   if (kind === 'carLicense' || kind === 'myCarLicense') return parseCarLicence
@@ -60,6 +61,7 @@ export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
 
   if (parse === parseDrivingLicence || parse === parseIdCard) {
     put('driver', 'name', r.name)
+    put('driver', 'nameEn', r.nameEn)
     put('driver', 'idNumber', r.idNumber)
     put('driver', 'license', r.license)
     put('driver', 'address', r.address)
@@ -94,7 +96,7 @@ export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
 }
 
 const PROFILE_LABELS = {
-  name: 'שם', idNumber: 'תעודת זהות', license: 'מספר רישיון',
+  name: 'שם בעברית', nameEn: 'שם באנגלית', idNumber: 'תעודת זהות', license: 'מספר רישיון',
   plate: 'מספר הרכב', makeModel: 'סוג ודגם', color: 'צבע',
   insuranceCompany: 'חברת הביטוח', policy: 'מספר הפוליסה'
 }
@@ -121,6 +123,7 @@ export function autofillProfile(profile, kind, text, { overwrite = false } = {})
   }
   if (parse === parseDrivingLicence) {
     put('name', r.name)
+    put('nameEn', r.nameEn)
     put('idNumber', r.idNumber)
     put('license', r.license)
   }

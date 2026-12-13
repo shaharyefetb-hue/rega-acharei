@@ -38,7 +38,7 @@ export function emptyAccident() {
     when: nowLocal(),
     place: '',
     placeNotes: '',
-    driver: { name: '', idNumber: '', license: '', phone: '', address: '' },
+    driver: { name: '', nameEn: '', idNumber: '', license: '', phone: '', address: '' },
     car: { plate: '', make: '', model: '', color: '', driverIsOwner: null, ownerName: '', ownerId: '', ownerPhone: '' },
     insurance: { company: '', policy: '', agentName: '', agentPhone: '' },
     coords: null, // { lat, lng, accuracy, at }
@@ -82,7 +82,7 @@ export async function findRecentDraft() {
 export function emptyProfile() {
   return {
     id: 'me',
-    name: '', idNumber: '', phone: '', license: '',
+    name: '', nameEn: '', idNumber: '', phone: '', license: '',
     plate: '', makeModel: '', color: '',
     insuranceCompany: '', policy: '', agentName: '', agentPhone: ''
   }

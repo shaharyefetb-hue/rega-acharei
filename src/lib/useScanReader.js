@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { readDocument } from './ocr.js'
-import { canReadKind } from './autofill.js'
+import { canReadKind, parserFor } from './autofill.js'
+import { maskedReport } from './diagnostics.js'
 
 // After a scan is saved: read its text on the phone and fill empty fields.
 // get() returns the current record, apply(changes) saves changes,
@@ -18,7 +19,8 @@ export function useScanReader({ get, apply, autofill }) {
       lastText.current[kind] = doc
       const { changes, filled, skipped } = autofill(get(), kind, doc)
       if (filled.length) apply(changes)
-      setFor(kind, { state: filled.length ? 'done' : 'none', filled, skipped, text: doc.text })
+      const report = maskedReport(doc, parserFor(kind)(doc), kind)
+      setFor(kind, { state: filled.length ? 'done' : 'none', filled, skipped, text: doc.text, report })
     } catch (err) {
       console.warn('ocr failed', err)
       setFor(kind, { state: 'error', error: String(err?.message || err).slice(0, 80), skipped: [] })
@@ -31,7 +33,7 @@ export function useScanReader({ get, apply, autofill }) {
     if (doc == null) return
     const { changes, filled } = autofill(get(), kind, doc, { overwrite: true })
     if (filled.length) apply(changes)
-    setFor(kind, { state: 'done', filled: filled.length ? filled : ['אין שינוי'], skipped: [], text: doc.text })
+    setFor(kind, { state: 'done', filled: filled.length ? filled : ['אין שינוי'], skipped: [], text: doc.text, report: maskedReport(doc, parserFor(kind)(doc), kind) })
   }
 
   return { ocr, onScan, onReplace }

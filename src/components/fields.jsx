@@ -1,16 +1,17 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 
 // Big, clearly labelled form fields. Nothing is ever "required" –
 // a missing field never blocks moving on.
 
-export function TextField({ label, value, onChange, type = 'text', inputMode, hint, warning, multiline, list, placeholder, auto }) {
+export function TextField({ label, value, onChange, type = 'text', inputMode, hint, warning, multiline, list, placeholder, auto, dir }) {
   const id = useId()
   const common = {
     id,
     value: value || '',
     onChange: (e) => onChange(e.target.value),
     placeholder,
-    autoComplete: 'off'
+    autoComplete: 'off',
+    dir
   }
   return (
     <div className="field">
@@ -57,6 +58,27 @@ export function YesNo({ question, value, onChange, yesLabel = 'כן', noLabel = 
 
 // Shown under a scan while its details are being read, and after.
 // "What was read" can be opened, to check (and to help fix problems).
+// Copies "what was read" with every letter and digit hidden – safe to send for help.
+function CopyReport({ report }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(report)
+      setCopied(true)
+    } catch {
+      window.prompt('להעתיק מכאן:', report)
+    }
+  }
+  return (
+    <div className="ocr-report">
+      <button type="button" className="text-button" onClick={copy}>
+        {copied ? '✓ הועתק – אפשר להדביק בהודעה' : '📋 להעתיק לבדיקה – בלי פרטים אישיים'}
+      </button>
+      <p className="field-hint">כל האותיות והספרות מוחלפות בסימנים. נשאר רק איפה כל דבר נמצא על המסמך.</p>
+    </div>
+  )
+}
+
 export function OcrNote({ status, onReplace }) {
   if (!status) return null
   if (status.state === 'reading') {
@@ -95,6 +117,7 @@ export function OcrNote({ status, onReplace }) {
         <details className="ocr-raw">
           <summary>מה האפליקציה קראה מהמסמך?</summary>
           <pre dir="auto">{status.text.trim() || '(לא נקרא שום טקסט)'}</pre>
+          {status.report && <CopyReport report={status.report} />}
         </details>
       )}
     </div>

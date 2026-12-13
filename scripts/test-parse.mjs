@@ -71,7 +71,7 @@ check('real card layout as text: title is never the name, two numbers on row 5',
 check('real engine output from a card in the real layout ("כהן.1" glued, right to left)', () => {
   const text = ')*   DRIVING LICENCE רשיון   נהיגה  lll\nSTATE OF ISRAEL מדינת   ישראל\n\n כהן.1\n\nCOHEN\n2. דנה\n\nDANA\n3. 05.03.1975   |\n\n4a.23.03.2018\n4b.04.04.2028     4d.ID 123456782\n5. 7654321      0428\n8. הרצל 10 חולון\n'
   const r = parseDrivingLicence(text)
-  assert.deepEqual(r, { name: 'דנה כהן', idNumber: '123456782', license: '7654321', address: 'הרצל 10 חולון' })
+  assert.deepEqual(r, { name: 'דנה כהן', nameEn: 'DANA COHEN', idNumber: '123456782', license: '7654321', address: 'הרצל 10 חולון' })
 })
 
 check('real engine word positions: ".1" marker, digit inside the address, misread 2nd pass', () => {
@@ -83,13 +83,13 @@ check('real engine word positions: ".1" marker, digit inside the address, misrea
       const [x1, y1] = b.split(',').map(Number)
       return { text, x0, y0, x1, y1 }
     })
-  const pass1 = parse(['לוי@863,379-914,424', '.1@764,380-805,424', 'LEVI@861,451-941,481', '2.@761,534-806,577', '‏רחל‎@860,533-951,577',
+  const pass1 = parse(['לוי@863,379-914,424', '.1@764,380-805,424', 'LEVI@861,451-941,481', 'RACHEL@862,600-1018,630', '2.@761,534-806,577', '‏רחל‎@860,533-951,577',
     '3.@762,666-806,709', '05.03.1958@861,668-1143,709', '4a.23.03.2018@1431,750-1793,791', '4b.04.04.2028@762,832-1127,874',
     '4d.ID@1432,832-1568,874', '000000018@1588,832-1870,873', '5.@764,918-807,962', '1234567@866,920-1080,962', '0731@1498,924-1600,961',
     '8.@764,1006-807,1049', '‏הגפן@1061,1019-1157,1060', '4@1010,1008-1039,1049', 'רעננה‎@864,1019-991,1052'])
   const pass2 = parse(['1.@763,380-805,424', 'הלס@863,379-1016,438', '2.@761,534-806,577', 'רחל@860,533-951,577', '8.@764,1006-807,1049', 'רעננה@864,1019-991,1052', '4@1010,1008-1039,1049', 'oan@1061,1019-1157,1060'])
   const r = parseDrivingLicence({ text: '', passes: [{ words: pass1 }, { words: pass2 }] })
-  assert.deepEqual(r, { name: 'רחל לוי', idNumber: '000000018', license: '1234567', address: 'הגפן 4 רעננה' })
+  assert.deepEqual(r, { name: 'רחל לוי', nameEn: 'RACHEL LEVI', idNumber: '000000018', license: '1234567', address: 'הגפן 4 רעננה' })
 })
 
 check('real card layout by word positions', () => {
@@ -115,6 +115,15 @@ check('real card layout by word positions', () => {
   assert.equal(r.idNumber, '123456782')
   assert.equal(r.license, '7654321')
   assert.equal(r.address, 'הרצל 10 חולון')
+})
+
+check('English name: after "/" on the same line, or on the next line', () => {
+  const a = parseDrivingLicence('1. כהן / COHEN\n2. דנה / DANA\n5. 7654321')
+  assert.equal(a.name, 'דנה כהן')
+  assert.equal(a.nameEn, 'DANA COHEN')
+  const b = parseDrivingLicence('STATE OF ISRAEL מדינת ישראל\n1. בן דוד\nBEN DAVID\n2. אבי\nAVI\n3. 01.01.1970')
+  assert.equal(b.name, 'אבי בן דוד')
+  assert.equal(b.nameEn, 'AVI BEN DAVID')
 })
 
 check('licence number is never the ID', () => {

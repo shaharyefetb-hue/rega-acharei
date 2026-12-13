@@ -168,6 +168,18 @@ function nameOnly(s) {
   return v && !TITLE_WORDS.test(v) ? v : ''
 }
 
+// The English spelling printed under a name on the licence ("COHEN"), letters only.
+const NOT_NAME_EN = /^(?:ID|OF|STATE|ISRAEL|DRIVING|LICEN[CS]E)$/i
+export function englishName(s) {
+  if (!s) return ''
+  const words = s
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .split(/[\s/]+/)
+    .map((w) => w.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''))
+    .filter((w) => /^[A-Za-z][A-Za-z'-]+$/.test(w) && !NOT_NAME_EN.test(w))
+  return words.join(' ').toUpperCase()
+}
+
 const asText = (input) => (typeof input === 'string' ? input : input?.text || '')
 
 // The first run of 5–8 digits in a value (field 5 may be followed by another number).
@@ -231,14 +243,31 @@ export function licenceFieldsFromLayout(pass) {
     const text = [m.marker.rest, ...ordered.map((w) => w.text)].filter(Boolean).join(' ')
     const confs = value.map((w) => w.conf).filter((c) => typeof c === 'number')
     const conf = confs.length ? confs.reduce((a, b) => a + b, 0) / confs.length : m.conf ?? 50
-    if (text) fields[m.marker.key] = { text, conf, words: value.length ? [m.marker.rest, ...value.map((w) => w.text)] : [m.marker.rest] }
+    // Under fields 1 and 2 the name is printed again in English: the words on the next line down,
+    // above the next field.
+    let english = ''
+    let englishConf = 0
+    if (m.marker.key === '1' || m.marker.key === '2') {
+      const nextCy = Math.min(...words.filter((w) => w.marker && (w.y0 + w.y1) / 2 > cy + h * 0.5).map((w) => (w.y0 + w.y1) / 2), Infinity)
+      const below = words
+        .filter((w) => {
+          const wy = (w.y0 + w.y1) / 2
+          return !w.marker && w.x0 >= m.x0 + (m.x1 - m.x0) * 0.5 && wy > cy + h * 0.5 && wy < Math.min(cy + h * 2.4, nextCy - h * 0.5)
+        })
+        .sort((a, b) => a.x0 - b.x0)
+      const latin = [...value, ...below].filter((w) => englishName(w.text))
+      english = englishName(latin.map((w) => w.text).join(' '))
+      const ec = latin.map((w) => w.conf).filter((c) => typeof c === 'number')
+      englishConf = ec.length ? ec.reduce((a, b) => a + b, 0) / ec.length : 50
+    }
+    if (text || english) fields[m.marker.key] = { text, conf, english, englishConf, words: value.length ? [m.marker.rest, ...value.map((w) => w.text)] : [m.marker.rest] }
   }
   return fields
 }
 
 function fromLayout(input) {
-  const out = { surname: '', first: '', idNumber: '', license: '', address: '' }
-  const best = { surname: -1, first: -1 }
+  const out = { surname: '', first: '', surnameEn: '', firstEn: '', idNumber: '', license: '', address: '' }
+  const best = { surname: -1, first: -1, surnameEn: -1, firstEn: -1 }
   for (const pass of input?.passes || []) {
     const f = licenceFieldsFromLayout(pass)
     // Names: when the two readings disagree, keep the one the reader was surer of.
@@ -248,6 +277,12 @@ function fromLayout(input) {
       if (v && conf > best[field]) {
         out[field] = v
         best[field] = conf
+      }
+      const en = f[key]?.english || ''
+      const enConf = f[key]?.englishConf ?? 0
+      if (en && enConf > best[field + 'En']) {
+        out[field + 'En'] = en
+        best[field + 'En'] = enConf
       }
     }
     if (!out.idNumber && f['4d']) out.idNumber = findIds(fixDigits(f['4d'].text))[0] || ''
@@ -261,6 +296,22 @@ function fromLayout(input) {
   return out
 }
 
+// English name in the plain text: after a "/" on the field's line, or the next line.
+function englishOfField(text, n) {
+  const all = lines(text)
+  for (let i = 0; i < all.length; i++) {
+    if (!nameOnly(numberedField(all[i], n, nameOnly))) continue
+    const same = englishName(all[i].split('/').slice(1).join(' '))
+    if (same) return same
+    const next = all[i + 1] || ''
+    if (next && !/[א-ת\d]/.test(next)) {
+      const en = englishName(next)
+      if (en) return en
+    }
+  }
+  return ''
+}
+
 function fromText(raw) {
   const text = fixDigits(asText(raw))
   const surname = nameOnly(numberedField(text, 1, nameOnly))
@@ -270,6 +321,8 @@ function fromText(raw) {
   return {
     surname,
     first,
+    surnameEn: englishOfField(text, 1),
+    firstEn: englishOfField(text, 2),
     idNumber: ids[0] || '',
     license: firstNumber(numberedField(text, 5, (v) => !!firstNumber(v))),
     address: address.length >= 4 && hasHebrew(address) ? address : ''
@@ -283,6 +336,7 @@ export function parseDrivingLicence(input) {
   const r = {
     // Surname (1) and first name (2) are taken separately, each from wherever it was read.
     name: [layout.first || text.first, layout.surname || text.surname].filter(Boolean).join(' '),
+    nameEn: [layout.firstEn || text.firstEn, layout.surnameEn || text.surnameEn].filter(Boolean).join(' '),
     idNumber: layout.idNumber || text.idNumber,
     license: layout.license || text.license,
     address: layout.address || text.address

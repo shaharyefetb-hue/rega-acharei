@@ -97,6 +97,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
         )}
         <Row label="פצועים" value={acc.injured === 'yes' ? 'כן' : acc.injured === 'no' ? 'לא' : ''} />
         <Row label="הנהג השני" value={acc.driver.name} />
+        <Row label="שם באנגלית" value={acc.driver.nameEn} />
         <Row label="טלפון" value={acc.driver.phone} />
         <Row label="תעודת זהות" value={acc.driver.idNumber} />
         <Row label="רישיון נהיגה" value={acc.driver.license} />

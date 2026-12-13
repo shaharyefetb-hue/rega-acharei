@@ -44,6 +44,7 @@ export function reportSections(acc, me) {
       title: 'הנהג השני',
       rows: [
         ['שם', d.name],
+        ['שם באנגלית', d.nameEn],
         ['טלפון', d.phone],
         ['תעודת זהות', d.idNumber],
         ['רישיון נהיגה', d.license],
@@ -90,6 +91,7 @@ export function reportSections(acc, me) {
       title: 'הפרטים שלי (המדווח/ת)',
       rows: [
         ['שם', me.name],
+        ['שם באנגלית', me.nameEn],
         ['טלפון', me.phone],
         ['תעודת זהות', me.idNumber],
         ['רישיון נהיגה', me.license],
@@ -121,6 +123,7 @@ export function reportText(acc, me) {
 export function myDetailsText(me) {
   const rows = [
     ['שם', me.name],
+    ['שם באנגלית', me.nameEn],
     ['טלפון', me.phone],
     ['תעודת זהות', me.idNumber],
     ['רישיון נהיגה', me.license],
