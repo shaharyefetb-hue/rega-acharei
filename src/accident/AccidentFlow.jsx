@@ -153,7 +153,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
       <BottomBar
         onBack={back}
         onNext={next}
-        nextLabel={isLast ? (acc.practice ? 'לסיים את התרגול' : 'סיום') : 'הבא'}
+        nextLabel={isLast ? (acc.practice ? 'לסיים את התרגול' : 'לסיים ולשמור') : 'הבא'}
         nextVariant={isLast ? 'success' : 'primary'}
       />
       </div>

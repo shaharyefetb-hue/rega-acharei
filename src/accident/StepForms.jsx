@@ -87,7 +87,7 @@ function LocationBox({ acc, set, getAcc }) {
   return (
     <div className={`location-box ${status}`}>
       {status === 'locating' && (
-        <p><span aria-hidden="true">📍</span> מחפשים את המיקום לפי ה-GPS... (אם הטלפון שואל – ללחוץ "אישור")</p>
+        <p><span aria-hidden="true">📍</span> מחפשים איפה אנחנו... (אם הטלפון שואל – ללחוץ "אישור")</p>
       )}
 
       {status === 'ok' && acc.coords && (
@@ -99,13 +99,13 @@ function LocationBox({ acc, set, getAcc }) {
           {online ? (
             <>
               <LocationMap coords={acc.coords} onMove={movePin} />
-              <p className="field-hint">הסיכה הונחה לפי ה-GPS (דיוק של כ-{acc.coords.accuracy} מטר). אם היא לא במקום – אפשר לגרור אותה.</p>
+              <p className="field-hint">הסיכה הונחה לפי המיקום של הטלפון (בערך, עד {acc.coords.accuracy} מטר). אם היא לא במקום – אפשר לגרור אותה.</p>
             </>
           ) : (
-            <p className="field-hint">המיקום נשמר לפי ה-GPS. המפה תופיע כשיהיה אינטרנט.</p>
+            <p className="field-hint">המיקום נשמר. המפה תופיע כשיהיה אינטרנט.</p>
           )}
           <div className="small-actions">
-            <button type="button" className="text-button" onClick={locate}>🎯 למקם מחדש לפי ה-GPS</button>
+            <button type="button" className="text-button" onClick={locate}>🎯 לחפש שוב איפה אנחנו</button>
             <a className="text-button" href={mapLink(acc.coords)} target="_blank" rel="noreferrer">לפתוח במפות</a>
           </div>
         </>
@@ -113,8 +113,8 @@ function LocationBox({ acc, set, getAcc }) {
 
       {status === 'error' && (
         <>
-          <p>לא הצלחנו לקבל מיקום מה-GPS.</p>
-          <p className="field-hint">כדאי לבדוק שהמיקום (GPS) בטלפון דלוק, ולנסות שוב.</p>
+          <p>לא הצלחנו למצוא איפה אנחנו.</p>
+          <p className="field-hint">כדאי לבדוק שה"מיקום" בהגדרות הטלפון דלוק, ולנסות שוב.</p>
           <button type="button" className="big-action secondary" onClick={locate}>🎯 לנסות שוב</button>
           <TextField
             label="אם עדיין לא עובד – לכתוב כתובת"
@@ -147,7 +147,6 @@ export function OtherDriverStep({ acc, setIn, owner, photos, onScan, onReplace, 
   )
   return (
     <section className="form">
-      <SpecialCases />
       <p className="sub-form-title">קודם מצלמים את הרישיון שלו – הפרטים יתמלאו לבד:</p>
       {scan('driverLicenseFront', 'רישיון נהיגה – צד קדמי')}
       {scan('driverLicenseBack', 'רישיון נהיגה – צד אחורי')}
@@ -159,6 +158,7 @@ export function OtherDriverStep({ acc, setIn, owner, photos, onScan, onReplace, 
       <TextField label="מספר תעודת זהות" inputMode="numeric" value={d.idNumber} onChange={up('idNumber')} warning={idWarning(d.idNumber)} auto={auto('idNumber')} />
       <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={d.license} onChange={up('license')} auto={auto('license')} />
       <TextField label="כתובת" value={d.address} onChange={up('address')} auto={auto('address')} />
+      <SpecialCases />
     </section>
   )
 }

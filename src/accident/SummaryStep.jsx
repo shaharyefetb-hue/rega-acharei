@@ -71,8 +71,10 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
           <span aria-hidden="true">✅</span> כל הפרטים החשובים נאספו!
         </p>
       ) : (
-        <div className="missing-list">
-          <p className="missing-title">עוד חסר (אפשר להשלים גם אחר כך):</p>
+        <details className="missing-list" open={missingCount <= 3}>
+          <summary className="missing-title">
+            עוד חסרים {missingCount === 1 ? 'דבר אחד' : `${missingCount} דברים`} – אפשר להשלים גם אחר כך
+          </summary>
           {sections
             .filter((s) => s.missing.length > 0)
             .map((s) => (
@@ -83,13 +85,13 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
                 <span className="missing-action">להשלים ←</span>
               </button>
             ))}
-        </div>
+        </details>
       )}
 
       <div className="details-card">
         <p className="details-title">מה נאסף עד עכשיו</p>
         <Row label="מתי" value={formatDateTime(acc.when)} />
-        <Row label="איפה" value={[acc.place || (acc.coords && 'מיקום GPS נשמר'), acc.placeNotes].filter(Boolean).join(' – ')} />
+        <Row label="איפה" value={[acc.place || (acc.coords && 'המיקום במפה נשמר'), acc.placeNotes].filter(Boolean).join(' – ')} />
         {acc.coords && (
           <div className="detail-row">
             <a href={mapLink(acc.coords)} target="_blank" rel="noreferrer">📍 לראות את המקום במפה</a>
