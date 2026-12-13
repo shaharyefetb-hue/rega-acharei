@@ -41,6 +41,7 @@ export function PracticeDone() {
         <p className="explain">סיימת את כל התרגול. ביום אמת זה בדיוק אותו דבר – לוחצים "קרתה תאונה" והולכים צעד אחרי צעד.</p>
         <p className="explain">כל מה שמילאת וצילמת בתרגול נמחק.</p>
       </div>
+      <MenuButton icon="💬" label="איך היה? 4 שאלות קצרות" hint="עוזר לשפר את האפליקציה" onClick={() => navigate('/feedback/practice')} />
       <MenuButton icon="🔁" label="לתרגל שוב" onClick={() => navigate('/practice')} />
       <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" nextVariant="success" />
     </Screen>

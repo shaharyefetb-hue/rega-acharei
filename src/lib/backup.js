@@ -19,7 +19,7 @@ async function dataUrlToBlob(url) {
 }
 
 export async function exportBackup() {
-  const [accidents, profile, photos] = await Promise.all([db.accidents.toArray(), db.profile.toArray(), db.photos.toArray()])
+  const [accidents, profile, photos] = await Promise.all([db.accidents.toArray().then((list) => list.filter((a) => !a.deletedAt)), db.profile.toArray(), db.photos.toArray()])
   const files = []
   for (const p of photos) {
     files.push({ owner: p.owner, kind: p.kind, createdAt: p.createdAt, data: await blobToDataUrl(p.blob) })

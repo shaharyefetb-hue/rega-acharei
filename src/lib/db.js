@@ -61,8 +61,28 @@ export async function saveAccident(accident) {
   await db.accidents.put({ ...accident, updatedAt: Date.now() })
 }
 
+// Accidents in the trash (deleted in the last day, can still be brought back) are left out.
 export async function listAccidents() {
-  return db.accidents.orderBy('updatedAt').reverse().toArray()
+  return (await db.accidents.orderBy('updatedAt').reverse().toArray()).filter((a) => !a.deletedAt)
+}
+
+// "Delete" = move to the trash for a day, so it can be brought back ("להחזיר").
+export async function trashAccident(id) {
+  await db.accidents.update(id, { deletedAt: Date.now() })
+}
+
+export async function restoreAccident(id) {
+  const a = await db.accidents.get(id)
+  if (!a) return
+  delete a.deletedAt
+  await db.accidents.put(a)
+}
+
+// Really deletes what has been in the trash for more than a day.
+export async function emptyOldTrash() {
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000
+  const old = (await db.accidents.toArray()).filter((a) => a.deletedAt && a.deletedAt < dayAgo)
+  for (const a of old) await deleteAccident(a.id)
 }
 
 export async function deleteAccident(id) {
@@ -76,13 +96,13 @@ export async function deleteAccident(id) {
 export async function findRecentDraft() {
   const since = Date.now() - 12 * 60 * 60 * 1000
   const all = await db.accidents.where('updatedAt').above(since).reverse().toArray()
-  return all.find((a) => a.status === 'draft' && !a.practice) || null
+  return all.find((a) => a.status === 'draft' && !a.practice && !a.deletedAt) || null
 }
 
 export function emptyProfile() {
   return {
     id: 'me',
-    name: '', nameEn: '', idNumber: '', phone: '', license: '',
+    name: '', nameEn: '', idNumber: '', phone: '', license: '', email: '',
     plate: '', makeModel: '', color: '',
     insuranceCompany: '', policy: '', agentName: '', agentPhone: ''
   }

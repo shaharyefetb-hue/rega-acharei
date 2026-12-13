@@ -149,7 +149,7 @@ export function ShowMyDetails() {
           <p className="field-hint">נפתח וואטסאפ – בוחרים את הנהג השני (או מקלידים את המספר שלו).</p>
           {p.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => shareText(myDetailsText(p), p.familyPhone)}>
-              <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'בן המשפחה'}
+              <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'איש הקשר'}
             </button>
           )}
         </div>

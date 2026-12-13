@@ -77,9 +77,15 @@ export default function Settings() {
       <ScreenTitle title="הגדרות" explain="דברים שמסדרים פעם אחת, בזמן רגוע." />
 
       <section className="form">
-        <p className="sub-form-title">👪 בן משפחה שיעזור</p>
-        <p className="field-hint">אחרי תאונה יופיע כפתור לשלוח לו את כל הפרטים בוואטסאפ, בלחיצה אחת.</p>
-        <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: שחר" />
+        <p className="sub-form-title">📧 המייל שלי</p>
+        <p className="field-hint">לכאן שולחים את דוח התאונה בלחיצה אחת.</p>
+        <TextField label="מייל" type="email" inputMode="email" dir="ltr" value={p.email || ''} onChange={update('email')} placeholder="name@gmail.com" />
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title">📞 איש קשר לחירום</p>
+        <p className="field-hint">בדרך כלל אבא, אמא או בן/בת. בדף הבית ובמסך הבטיחות יופיע כפתור גדול להתקשר אליו, ובכל שלב אפשר לשלוח לו בוואטסאפ את מה שנאסף.</p>
+        <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
         <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
       </section>
 
@@ -91,7 +97,7 @@ export default function Settings() {
         </button>
         {p.familyPhone && (
           <button type="button" className="big-action secondary" onClick={() => shareText(inviteText(), p.familyPhone)}>
-            <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'בן המשפחה'} בוואטסאפ
+            <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'איש הקשר'} בוואטסאפ
           </button>
         )}
       </section>
@@ -123,7 +129,15 @@ export default function Settings() {
           <li>שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).</li>
           <li>קריאת המסמכים נעשית בתוך הטלפון, גם בלי אינטרנט.</li>
           <li>המפה והכתובת משתמשות באינטרנט (OpenStreetMap) – נשלח רק המיקום, בלי פרטים אישיים.</li>
+          <li>חוות דעת נשלחת רק כשממלאים את השאלון ולוחצים "לשלוח" – עם המייל וסוג הטלפון, בלי שום פרט מהתאונות.</li>
         </ul>
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title">💬 חוות דעת</p>
+        <button type="button" className="big-action secondary" onClick={() => navigate('/feedback')}>
+          <span aria-hidden="true">💬</span> לספר לנו מה דעתך
+        </button>
       </section>
 
       <p className="app-version">רגע אחרי · גרסה {APP_VERSION}</p>

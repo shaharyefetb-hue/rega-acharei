@@ -1,8 +1,10 @@
+import { CallContact, useProfile } from '../components/EmergencyContact.jsx'
+
 // Step 1, in two parts:
 // A. Before any question – stop in a safe place (especially on a highway).
 // B. Is anyone hurt? → emergency calls, or a short safety checklist.
 
-function SafePlace({ onConfirm }) {
+function SafePlace({ onConfirm, profile }) {
   return (
     <section className="safety">
       <div className="safety-alert">
@@ -37,6 +39,7 @@ function SafePlace({ onConfirm }) {
       <a className="call-button police small" href="tel:100">
         <span aria-hidden="true">🚓</span> צריך עזרה? משטרה – 100
       </a>
+      <CallContact profile={profile} small />
 
       <button type="button" className="big-action success" onClick={onConfirm}>
         <span aria-hidden="true">✅</span> אנחנו במקום בטוח – אפשר להמשיך
@@ -45,7 +48,7 @@ function SafePlace({ onConfirm }) {
   )
 }
 
-function Injured({ answer, onAnswer }) {
+function Injured({ answer, onAnswer, profile }) {
   return (
     <section className="safety">
       <p className="question">האם מישהו נפגע?</p>
@@ -80,6 +83,7 @@ function Injured({ answer, onAnswer }) {
           <a className="call-button fire" href="tel:102">
             <span aria-hidden="true">🚒</span> כבאות – 102
           </a>
+          <CallContact profile={profile} small />
           <p className="warning">כשיש פצועים: לא להזיז את הרכבים ולחכות למשטרה.</p>
         </div>
       )}
@@ -89,11 +93,13 @@ function Injured({ answer, onAnswer }) {
           <span aria-hidden="true">💙</span> איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.
         </p>
       )}
+      {answer === 'no' && <CallContact profile={profile} small />}
     </section>
   )
 }
 
 export default function SafetyStep({ acc, set }) {
-  if (!acc.safeConfirmed) return <SafePlace onConfirm={() => set({ safeConfirmed: true })} />
-  return <Injured answer={acc.injured} onAnswer={(v) => set({ injured: v })} />
+  const profile = useProfile()
+  if (!acc.safeConfirmed) return <SafePlace profile={profile} onConfirm={() => set({ safeConfirmed: true })} />
+  return <Injured profile={profile} answer={acc.injured} onAnswer={(v) => set({ injured: v })} />
 }

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { navigate } from '../router.js'
+import { navigate, replaceRoute } from '../router.js'
 import { MenuButton, Screen } from '../components/ui.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
 import { getProfile } from '../lib/db.js'
 import { isInstalled } from '../lib/install.js'
+import { CallContact, useProfile } from '../components/EmergencyContact.jsx'
 
 // Small hints on the home screen, shown only until they are no longer needed.
 function Banners() {
@@ -55,6 +56,11 @@ function Banners() {
 }
 
 export default function Home() {
+  const profile = useProfile()
+  // First time: a short welcome and the email for reports.
+  useEffect(() => {
+    if (profile && !profile.registeredAt) replaceRoute('/welcome')
+  }, [profile])
   return (
     <Screen>
       <header className="home-header">
@@ -70,6 +76,7 @@ export default function Home() {
         hint="ללחוץ כאן כדי להתחיל"
         onClick={() => navigate('/accident/start')}
       />
+      <CallContact profile={profile} small />
 
       <Banners />
 
@@ -78,7 +85,8 @@ export default function Home() {
         <MenuButton icon="📁" label="התאונות הקודמות" onClick={() => navigate('/history')} />
         <MenuButton icon="🎓" label="לתרגל" hint="לנסות את כל השלבים בלי תאונה אמיתית" onClick={() => navigate('/practice')} />
         <MenuButton icon="📋" label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
-        <MenuButton icon="⚙️" label="הגדרות" hint="בן משפחה, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
+        <MenuButton icon="❓" label="שאלות נפוצות" onClick={() => navigate('/faq')} />
+        <MenuButton icon="⚙️" label="הגדרות" hint="איש קשר לחירום, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
       </div>
     </Screen>
   )

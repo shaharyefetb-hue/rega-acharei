@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getProfile } from '../lib/db.js'
-import { buildPdf, reportFileName, reportText, shareFile, shareText } from '../lib/report.js'
+import { buildPdf, emailReport, reportFileName, reportText, shareFile, shareText } from '../lib/report.js'
 
 // Sending the report: a PDF with everything (details + photos), or a short text message.
 export default function ShareBox({ acc, photos }) {
@@ -33,6 +33,14 @@ export default function ShareBox({ acc, photos }) {
       {(family) => (
         <div className="share-box">
           <p className="details-title">לשלוח את הדוח</p>
+          {family?.email && (
+            <>
+              <button type="button" className="big-action" onClick={() => emailReport(acc, family)}>
+                <span aria-hidden="true">📧</span> לשלוח למייל שלי
+              </button>
+              <p className="field-hint" dir="auto">נפתח המייל עם כל הפרטים, אל {family.email} – רק ללחוץ "שליחה".</p>
+            </>
+          )}
           <button type="button" className="big-action" onClick={sendPdf} disabled={!!busy}>
             {busy ? (
               <>
@@ -47,7 +55,7 @@ export default function ShareBox({ acc, photos }) {
 
           {family?.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => sendText(family.familyPhone)}>
-              <span aria-hidden="true">👪</span> לשלוח את הפרטים ל{family.familyName || 'בן המשפחה'} בוואטסאפ
+              <span aria-hidden="true">👪</span> לשלוח את הפרטים ל{family.familyName || 'איש הקשר'} בוואטסאפ
             </button>
           )}
           <button type="button" className="big-action secondary" onClick={() => sendText()}>

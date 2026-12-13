@@ -8,6 +8,9 @@ import Settings from './screens/Settings.jsx'
 import StartAccident from './accident/StartAccident.jsx'
 import AccidentFlow from './accident/AccidentFlow.jsx'
 import { PracticeDone, PracticeStart } from './screens/Practice.jsx'
+import Welcome from './screens/Welcome.jsx'
+import Feedback from './screens/Feedback.jsx'
+import Faq from './screens/Faq.jsx'
 
 export default function App() {
   const path = useRoute()
@@ -19,6 +22,11 @@ export default function App() {
   if (path === '/next-days') return <NextDays />
   if (path === '/settings') return <Settings />
   if (path === '/accident/start') return <StartAccident />
+  if (path === '/welcome') return <Welcome />
+  if (path === '/faq') return <Faq />
+  if (path === '/feedback') return <Feedback context="settings" />
+  if (path === '/feedback/practice') return <Feedback context="practice" />
+  if (path === '/feedback/accident') return <Feedback context="accident" />
   if (path === '/practice') return <PracticeStart />
   if (path === '/practice/done') return <PracticeDone />
 

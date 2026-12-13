@@ -1,20 +1,43 @@
 import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, HelpBox, Screen, ScreenTitle } from '../components/ui.jsx'
-import { listAccidents } from '../lib/db.js'
+import { emptyOldTrash, listAccidents, restoreAccident } from '../lib/db.js'
 import { formatDateTime } from '../lib/format.js'
+import { shouldAskFeedback } from '../lib/feedback.js'
 
 export default function History() {
   const [list, setList] = useState(null)
+  const [justDeleted, setJustDeleted] = useState(() => Number(sessionStorage.getItem('justDeleted')) || null)
 
   useEffect(() => {
-    listAccidents().then(setList)
+    sessionStorage.removeItem('justDeleted') // the "bring it back" offer shows only right after deleting
+    emptyOldTrash().then(listAccidents).then(setList)
   }, [])
+
+  const undo = async () => {
+    await restoreAccident(justDeleted)
+    setJustDeleted(null)
+    setList(await listAccidents())
+  }
 
   return (
     <Screen withBottomBar>
       <ScreenTitle title="התאונות הקודמות" explain="כל התאונות שנשמרו בטלפון הזה." />
+      {justDeleted && (
+        <div className="undo-box" role="status">
+          <p><span aria-hidden="true">🗑️</span> התאונה נמחקה.</p>
+          <button type="button" className="big-action secondary" onClick={undo}>
+            <span aria-hidden="true">↩️</span> טעות – להחזיר אותה
+          </button>
+        </div>
+      )}
       <HelpBox text="ללחוץ על תאונה כדי לראות את כל הפרטים שלה, להשלים מה שחסר או למחוק אותה." />
+      {list && list.some((a) => a.status === 'done' && !a.practice) && shouldAskFeedback() && (
+        <button type="button" className="banner" onClick={() => navigate('/feedback/accident')}>
+          <span className="banner-icon" aria-hidden="true">💬</span>
+          <span><strong>איך היה להשתמש באפליקציה?</strong> 4 שאלות קצרות שעוזרות לשפר אותה.</span>
+        </button>
+      )}
 
       {list === null && <p className="loading">רגע...</p>}
       {list && list.length === 0 && <p className="empty-note">עוד אין תאונות שמורות. ואיזה טוב שכך.</p>}

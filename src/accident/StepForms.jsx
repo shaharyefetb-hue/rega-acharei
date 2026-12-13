@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import SpecialCases from '../components/SpecialCases.jsx'
 import { TextField, YesNo } from '../components/fields.jsx'
 import DocScanner from '../components/DocScanner.jsx'
 import PhotoShot from '../components/PhotoShot.jsx'
@@ -146,6 +147,7 @@ export function OtherDriverStep({ acc, setIn, owner, photos, onScan, onReplace, 
   )
   return (
     <section className="form">
+      <SpecialCases />
       <p className="sub-form-title">קודם מצלמים את הרישיון שלו – הפרטים יתמלאו לבד:</p>
       {scan('driverLicenseFront', 'רישיון נהיגה – צד קדמי')}
       {scan('driverLicenseBack', 'רישיון נהיגה – צד אחורי')}

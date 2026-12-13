@@ -121,7 +121,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
           </button>
         ) : (
           <div className="confirm-box">
-            <p>בטוח? אחרי מחיקה אי אפשר להחזיר את הפרטים.</p>
+            <p>בטוח למחוק את התאונה? אם מתחרטים – אפשר להחזיר אותה מיד אחרי המחיקה.</p>
             <div className="yes-no">
               <button type="button" className="choice selected danger" onClick={onDelete}>כן, למחוק</button>
               <button type="button" className="choice" onClick={() => setConfirmDelete(false)}>לא</button>

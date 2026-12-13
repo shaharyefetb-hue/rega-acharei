@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { goBack, navigate, replaceRoute } from '../router.js'
 import { BottomBar, ComingSoon, HelpBox, ProgressBar, Screen, ScreenTitle } from '../components/ui.jsx'
 import { SavedNote } from '../components/fields.jsx'
-import { deleteAccident, getAccident, saveAccident } from '../lib/db.js'
+import { deleteAccident, getAccident, saveAccident, trashAccident } from '../lib/db.js'
 import { STEPS } from './steps.js'
 import SafetyStep from './SafetyStep.jsx'
 import SummaryStep from './SummaryStep.jsx'
 import { DescriptionStep, InsuranceStep, OtherCarStep, OtherDriverStep, PhotosStep, WhenWhereStep, WitnessesStep } from './StepForms.jsx'
 import { accidentOwner, usePhotos } from '../lib/photos.js'
 import ReadAloud from '../components/ReadAloud.jsx'
+import { AskContactForHelp } from '../components/EmergencyContact.jsx'
 import { voiceOwner } from '../components/VoiceNote.jsx'
 import { autofillAccident } from '../lib/autofill.js'
 import { useScanReader } from '../lib/useScanReader.js'
@@ -19,7 +20,8 @@ function practiceBlock(target) {
   const href = link?.getAttribute('href') || ''
   if (href.startsWith('tel:')) return `בתרגול לא מתקשרים באמת. ביום אמת הכפתור הזה מחייג ל-${href.slice(4)}.`
   if (href.includes('wa.me')) return 'בתרגול לא שולחים באמת. ביום אמת זה פותח וואטסאפ.'
-  if (target.closest('.share-box button')) return 'בתרגול לא שולחים באמת. ביום אמת הכפתור הזה שולח את הדוח.'
+  if (target.closest('.real-send')) return 'בתרגול לא שולחים באמת. ביום אמת זה שולח את הפרטים בוואטסאפ.'
+  if (target.closest(".share-box button")) return 'בתרגול לא שולחים באמת. ביום אמת הכפתור הזה שולח את הדוח.'
   return null
 }
 
@@ -105,7 +107,11 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   }
   const back = () => (isFirst ? navigate('/') : goBack())
   const remove = async () => {
-    await deleteAccident(accidentId)
+    if (acc.practice) await deleteAccident(accidentId)
+    else {
+      await trashAccident(accidentId)
+      sessionStorage.setItem('justDeleted', String(accidentId))
+    }
     navigate('/history')
   }
 
@@ -142,6 +148,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
       <ReadAloud key={`read-${step.id}`} text={step.id === 'safety' && !acc.safeConfirmed ? step.speak : [step.title, step.explain, step.help].join('. ')} />
       <HelpBox key={step.id} text={step.help} />
       {content}
+      {step.id !== 'safety' && <AskContactForHelp acc={acc} />}
       <SavedNote />
       <BottomBar
         onBack={back}

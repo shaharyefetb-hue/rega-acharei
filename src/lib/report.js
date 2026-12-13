@@ -143,6 +143,15 @@ export function reportFileName(acc) {
 
 // ---------- sharing ----------
 
+// Opens the phone's mail app with the address, subject and all the details ready – one tap on "send".
+// (A mail link cannot attach files: the PDF with the photos is sent from the PDF button.)
+export function emailReport(acc, me) {
+  const day = (acc.when || '').slice(0, 10).split('-').reverse().join('.')
+  const subject = `דוח תאונה${day ? ` – ${day}` : ''}`
+  const body = reportText(acc, me) + '\n\nאת הדוח המלא עם הצילומים (PDF) אפשר לשלוח מהכפתור "לשלוח דוח מסודר (PDF)".'
+  location.href = `mailto:${encodeURIComponent(me.email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
 // Opens the phone's share menu (WhatsApp, email...) with a file.
 // Where that is not possible (e.g. a computer), the file is downloaded instead.
 export async function shareFile(blob, fileName, title) {
