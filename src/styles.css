@@ -507,3 +507,4 @@ button { cursor: pointer; }
 .practice-done { text-align: center; padding: 24px 0 10px; }
 .practice-done-icon { font-size: 4rem; margin: 0; }
 .practice-done h1 { font-size: 2rem; margin: 8px 0; }
+.app-version { text-align: center; color: var(--muted); font-size: 0.95rem; margin: 18px 0 0; }

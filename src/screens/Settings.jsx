@@ -5,7 +5,15 @@ import { SavedNote, TextField } from '../components/fields.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
 import { getProfile, saveProfile } from '../lib/db.js'
 import { backupFileName, exportBackup, importBackup } from '../lib/backup.js'
-import { shareFile } from '../lib/report.js'
+import { shareFile, shareText } from '../lib/report.js'
+import { APP_VERSION } from '../lib/update.js'
+
+// The address the app is installed from (the same page the user is on, without the screen part).
+const appLink = () => location.href.split('#')[0].split('?')[0]
+const inviteText = () =>
+  'מצאתי אפליקציה שעוזרת לאסוף את כל הפרטים אחרי תאונת דרכים – צעד אחרי צעד, בחינם, והמידע נשאר רק בטלפון.\n' +
+  'לפתוח את הקישור ואז "הוספה למסך הבית":\n' +
+  appLink()
 
 export default function Settings() {
   const [p, setP] = useState(null)
@@ -76,6 +84,19 @@ export default function Settings() {
       </section>
 
       <section className="form">
+        <p className="sub-form-title">📤 לשלוח את האפליקציה למישהו</p>
+        <p className="field-hint">הודעה עם קישור והסבר קצר איך מתקינים.</p>
+        <button type="button" className="big-action secondary" onClick={() => shareText(inviteText())}>
+          <span aria-hidden="true">📤</span> לשלוח את האפליקציה
+        </button>
+        {p.familyPhone && (
+          <button type="button" className="big-action secondary" onClick={() => shareText(inviteText(), p.familyPhone)}>
+            <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'בן המשפחה'} בוואטסאפ
+          </button>
+        )}
+      </section>
+
+      <section className="form">
         <p className="sub-form-title">📲 התקנה במסך הבית</p>
         <p className="field-hint">ככה האפליקציה נפתחת בלחיצה ועובדת גם בלי אינטרנט.</p>
         <InstallGuide />
@@ -105,6 +126,7 @@ export default function Settings() {
         </ul>
       </section>
 
+      <p className="app-version">רגע אחרי · גרסה {APP_VERSION}</p>
       <SavedNote />
       <BottomBar onBack={() => navigate('/')} />
     </Screen>

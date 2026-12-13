@@ -78,7 +78,7 @@ export default function Home() {
         <MenuButton icon="📁" label="התאונות הקודמות" onClick={() => navigate('/history')} />
         <MenuButton icon="🎓" label="לתרגל" hint="לנסות את כל השלבים בלי תאונה אמיתית" onClick={() => navigate('/practice')} />
         <MenuButton icon="📋" label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
-        <MenuButton icon="⚙️" label="הגדרות" hint="בן משפחה, גיבוי, התקנה" onClick={() => navigate('/settings')} />
+        <MenuButton icon="⚙️" label="הגדרות" hint="בן משפחה, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
       </div>
     </Screen>
   )
