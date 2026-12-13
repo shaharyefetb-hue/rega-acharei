@@ -59,7 +59,7 @@ const SHOW_FIELDS = [
 export function MyDetails() {
   const [p, update, merge, getP] = useProfile()
   const photos = usePhotos(MY_OWNER)
-  const { ocr, onScan, onReplace } = useScanReader({ get: getP, apply: merge, autofill: autofillProfile })
+  const { ocr, onScan, onReplace, onClear } = useScanReader({ get: getP, apply: merge, autofill: autofillProfile })
   if (!p) return <Screen><p className="loading">רגע...</p></Screen>
 
   const idWarning = p.idNumber && !isValidIsraeliId(p.idNumber) ? 'כדאי לבדוק שוב את המספר' : null
@@ -75,7 +75,7 @@ export function MyDetails() {
       <section className="form">
         <p className="sub-form-title">1. מצלמים את המסמכים – הפרטים יתמלאו לבד</p>
         {MY_DOCS.map(([kind, label]) => (
-          <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} ocrStatus={ocr[kind]} />
+          <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr[kind]} />
         ))}
 
         <p className="sub-form-title">2. בודקים ומשלימים – עליי</p>

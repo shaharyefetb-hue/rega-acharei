@@ -34,10 +34,11 @@ export function canReadKind(kind) {
 }
 
 // Returns { changes, filled } for an accident. `filled` = labels of filled fields.
-export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
+// clear: true empties every field this document fills (used by the "clear" button).
+export function autofillAccident(acc, kind, text, { overwrite = false, clear = false } = {}) {
   const parse = parserFor(kind)
   if (!parse) return { changes: {}, filled: [], skipped: [] }
-  const r = parse(text)
+  const r = clear ? {} : parse(text)
   const next = {
     driver: { ...acc.driver },
     car: { ...acc.car },
@@ -47,6 +48,14 @@ export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
   const filled = []
   const skipped = [] // found in the scan, but the field already has something else
   const put = (section, field, value) => {
+    if (clear) {
+      delete autoFilled[`${section}.${field}`]
+      if (next[section][field]) {
+        next[section][field] = ''
+        filled.push(FIELD_LABELS[`${section}.${field}`])
+      }
+      return
+    }
     if (!value) return
     const label = FIELD_LABELS[`${section}.${field}`]
     if (next[section][field] && !overwrite) {
@@ -80,7 +89,7 @@ export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
         if (!next.car.driverIsOwner) next.car.driverIsOwner = 'no'
       }
     }
-    if (next.car.driverIsOwner === 'no') {
+    if (next.car.driverIsOwner === 'no' || clear) {
       put('car', 'ownerName', r.ownerName)
       put('car', 'ownerId', r.ownerId)
     }
@@ -88,7 +97,7 @@ export function autofillAccident(acc, kind, text, { overwrite = false } = {}) {
   if (parse === parseInsurance) {
     put('insurance', 'company', r.company)
     put('insurance', 'policy', r.policy)
-    put('car', 'plate', r.plate)
+    if (!clear) put('car', 'plate', r.plate)
   }
   if (parse === parsePlatePhoto) put('car', 'plate', r.plate)
 
@@ -102,15 +111,23 @@ const PROFILE_LABELS = {
 }
 
 // Same idea for "My details".
-export function autofillProfile(profile, kind, text, { overwrite = false } = {}) {
+export function autofillProfile(profile, kind, text, { overwrite = false, clear = false } = {}) {
   const parse = parserFor(kind)
   if (!parse) return { changes: {}, filled: [], skipped: [] }
-  const r = parse(text)
+  const r = clear ? {} : parse(text)
   const changes = {}
   const autoFilled = { ...(profile.autoFilled || {}) }
   const filled = []
   const skipped = [] // found in the scan, but the field already has something else
   const put = (field, value) => {
+    if (clear) {
+      delete autoFilled[field]
+      if (profile[field]) {
+        changes[field] = ''
+        filled.push(PROFILE_LABELS[field])
+      }
+      return
+    }
     if (!value) return
     if (profile[field] && !overwrite) {
       if (profile[field] !== value) skipped.push(`${PROFILE_LABELS[field]}: ${value}`)
@@ -135,7 +152,7 @@ export function autofillProfile(profile, kind, text, { overwrite = false } = {})
   if (parse === parseInsurance) {
     put('insuranceCompany', r.company)
     put('policy', r.policy)
-    put('plate', r.plate)
+    if (!clear) put('plate', r.plate)
   }
   return { changes: { ...changes, autoFilled }, filled, skipped }
 }

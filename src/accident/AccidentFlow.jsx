@@ -56,7 +56,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   const getAcc = () => accRef.current
 
   // After a scan is saved: read the text from it (on the phone) and fill empty fields.
-  const { ocr, onScan, onReplace } = useScanReader({ get: getAcc, apply: set, autofill: autofillAccident })
+  const { ocr, onScan, onReplace, onClear } = useScanReader({ get: getAcc, apply: set, autofill: autofillAccident })
 
   if (acc === undefined) return <Screen><p className="loading">רגע...</p></Screen>
   if (acc === null) {
@@ -98,7 +98,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   let content
   if (step.id === 'safety') content = <SafetyStep acc={acc} set={set} />
   else if (step.id === 'summary') content = <SummaryStep acc={acc} photos={photos} voices={voices} goToStep={(n) => navigate(`${base}/${n}`)} onDelete={remove} />
-  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} voice={voiceOwner(accidentId)} photos={photos} onScan={onScan} onReplace={onReplace} ocr={ocr} />
+  else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} voice={voiceOwner(accidentId)} photos={photos} onScan={onScan} onReplace={onReplace} onClear={onClear} ocr={ocr} />
   else content = <ComingSoon items={step.coming} />
 
   return (

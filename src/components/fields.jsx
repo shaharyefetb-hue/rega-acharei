@@ -79,7 +79,28 @@ function CopyReport({ report }) {
   )
 }
 
-export function OcrNote({ status, onReplace }) {
+// "Clear" – empties every detail read from this document, after one "are you sure".
+function ClearButton({ onClear }) {
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return (
+      <button type="button" className="text-button ocr-clear" onClick={() => setAsking(true)}>
+        🧹 נקרא לא טוב? לנקות את כל הפרטים שנקראו
+      </button>
+    )
+  }
+  return (
+    <div className="ocr-clear-ask">
+      <p>למחוק את כל הפרטים שמולאו מהמסמך הזה? התמונה נשארת.</p>
+      <div className="ocr-clear-buttons">
+        <button type="button" className="ocr-clear-yes" onClick={() => { setAsking(false); onClear() }}>כן, לנקות</button>
+        <button type="button" className="ocr-clear-no" onClick={() => setAsking(false)}>לא, להשאיר</button>
+      </div>
+    </div>
+  )
+}
+
+export function OcrNote({ status, onReplace, onClear }) {
   if (!status) return null
   if (status.state === 'reading') {
     return (
@@ -97,6 +118,9 @@ export function OcrNote({ status, onReplace }) {
       {status.state === 'none' && skipped.length === 0 && (
         <p>לא הצלחנו לקרוא פרטים מהמסמך – התמונה שמורה, ואפשר להקליד למטה. כדאי לנסות לצלם שוב: קרוב יותר, בלי השתקפות אור.</p>
       )}
+      {status.state === 'cleared' && (
+        <p><span aria-hidden="true">🧹</span> הפרטים נוקו. אפשר להקליד אותם למטה, או לצלם את המסמך שוב.</p>
+      )}
       {status.state === 'error' && (
         <p>קריאת המסמכים לא עבדה בטלפון הזה ({status.error}). התמונה שמורה, ואפשר להקליד למטה.</p>
       )}
@@ -113,6 +137,7 @@ export function OcrNote({ status, onReplace }) {
           )}
         </>
       )}
+      {onClear && (status.state === 'done' || skipped.length > 0) && <ClearButton onClear={onClear} />}
       {status.text != null && (
         <details className="ocr-raw">
           <summary>מה האפליקציה קראה מהמסמך?</summary>

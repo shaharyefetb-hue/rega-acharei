@@ -489,3 +489,11 @@ button { cursor: pointer; }
 .ocr-raw pre { white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow: auto; background: var(--bg); padding: 8px; border-radius: 8px; font-size: .9rem; }
 .ocr-note { flex-direction: column; align-items: stretch; }
 .ocr-note.reading { flex-direction: row; align-items: center; }
+
+/* "Clear what was read" */
+.ocr-note .ocr-clear { color: var(--danger); }
+.ocr-clear-ask { background: var(--surface); border: 2px solid var(--danger); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+.ocr-clear-buttons { display: flex; gap: 10px; margin-top: 8px; }
+.ocr-clear-buttons button { flex: 1; min-height: 52px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; border: 2px solid var(--danger); }
+.ocr-clear-yes { background: var(--danger); color: #fff; }
+.ocr-clear-no { background: var(--surface); color: var(--text, inherit); border-color: var(--border) !important; }

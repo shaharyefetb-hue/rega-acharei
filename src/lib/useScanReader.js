@@ -36,5 +36,12 @@ export function useScanReader({ get, apply, autofill }) {
     setFor(kind, { state: 'done', filled: filled.length ? filled : ['אין שינוי'], skipped: [], text: doc.text, report: maskedReport(doc, parserFor(kind)(doc), kind) })
   }
 
-  return { ocr, onScan, onReplace }
+  // "Clear" – empties everything this document filled, when it was read wrong. The photo stays.
+  const onClear = (kind) => {
+    const { changes, filled } = autofill(get(), kind, '', { clear: true })
+    apply(changes)
+    setFor(kind, { state: 'cleared', filled, skipped: [], text: ocr[kind]?.text, report: ocr[kind]?.report })
+  }
+
+  return { ocr, onScan, onReplace, onClear }
 }

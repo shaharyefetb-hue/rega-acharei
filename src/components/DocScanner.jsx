@@ -7,7 +7,7 @@ import { checkQuality, defaultCorners, detectCorners, loadOpenCv, warpAndEnhance
 
 // Scan one side of a document: take a photo → the app finds the edges, straightens
 // and sharpens it → "clear – save" / "take again" / "fix the frame" / "rotate".
-export default function DocScanner({ owner, kind, label, photos, onSaved, onReplace, ocrStatus }) {
+export default function DocScanner({ owner, kind, label, photos, onSaved, onReplace, onClear, ocrStatus }) {
   const saved = photos.filter((p) => p.kind === kind)
   const urls = usePhotoUrls(saved)
   const inputRef = useRef(null)
@@ -117,7 +117,7 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
           </div>
         </div>
       )}
-      {saved.length > 0 && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} />}
+      {saved.length > 0 && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} onClear={onClear && (() => onClear(kind))} />}
 
       {stage !== 'idle' && (
         <div className="overlay" role="dialog" aria-label={label}>
