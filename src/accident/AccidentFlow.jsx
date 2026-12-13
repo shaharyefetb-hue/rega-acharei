@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { goBack, navigate } from '../router.js'
+import { goBack, navigate, replaceRoute } from '../router.js'
 import { BottomBar, ComingSoon, HelpBox, ProgressBar, Screen, ScreenTitle } from '../components/ui.jsx'
 import { SavedNote } from '../components/fields.jsx'
 import { deleteAccident, getAccident, saveAccident } from '../lib/db.js'
@@ -13,6 +13,16 @@ import { voiceOwner } from '../components/VoiceNote.jsx'
 import { autofillAccident } from '../lib/autofill.js'
 import { useScanReader } from '../lib/useScanReader.js'
 
+// In practice nothing real happens: calls and sending are stopped, with a short explanation.
+function practiceBlock(target) {
+  const link = target.closest('a[href]')
+  const href = link?.getAttribute('href') || ''
+  if (href.startsWith('tel:')) return `בתרגול לא מתקשרים באמת. ביום אמת הכפתור הזה מחייג ל-${href.slice(4)}.`
+  if (href.includes('wa.me')) return 'בתרגול לא שולחים באמת. ביום אמת זה פותח וואטסאפ.'
+  if (target.closest('.share-box button')) return 'בתרגול לא שולחים באמת. ביום אמת הכפתור הזה שולח את הדוח.'
+  return null
+}
+
 const FORMS = {
   'when-where': WhenWhereStep,
   'other-driver': OtherDriverStep,
@@ -25,6 +35,8 @@ const FORMS = {
 
 export default function AccidentFlow({ accidentId, stepNumber }) {
   const [acc, setAcc] = useState(undefined) // undefined = loading, null = not found
+  const [practiceMsg, setPracticeMsg] = useState('')
+  const msgTimer = useRef(null)
   const accRef = useRef(null)
   const owner = accidentOwner(accidentId)
   const photos = usePhotos(owner)
@@ -81,7 +93,10 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
       window.scrollTo(0, 0)
       return
     }
-    if (isLast) {
+    if (isLast && acc.practice) {
+      // End of practice: delete everything and celebrate.
+      deleteAccident(accidentId).then(() => replaceRoute('/practice/done'))
+    } else if (isLast) {
       set({ status: 'done' })
       navigate('/history')
     } else {
@@ -101,8 +116,24 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   else if (Form) content = <Form acc={acc} set={set} setIn={setIn} getAcc={getAcc} owner={owner} voice={voiceOwner(accidentId)} photos={photos} onScan={onScan} onReplace={onReplace} onClear={onClear} ocr={ocr} />
   else content = <ComingSoon items={step.coming} />
 
+  const onClickCapture = (e) => {
+    if (!acc.practice) return
+    const msg = practiceBlock(e.target)
+    if (!msg) return
+    e.preventDefault()
+    e.stopPropagation()
+    setPracticeMsg(msg)
+    clearTimeout(msgTimer.current)
+    msgTimer.current = setTimeout(() => setPracticeMsg(''), 4500)
+  }
+
   return (
     <Screen withBottomBar>
+      <div onClickCapture={onClickCapture}>
+      {acc.practice && (
+        <p className="practice-banner" role="note">🎓 זה תרגול – לא מתקשרים ולא שולחים באמת. בסוף הכול נמחק.</p>
+      )}
+      {practiceMsg && <p className="practice-toast" role="status">🎓 {practiceMsg}</p>}
       <button type="button" className="home-link" onClick={() => navigate('/')}>
         <span aria-hidden="true">🏠</span> לדף הבית
       </button>
@@ -115,9 +146,10 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
       <BottomBar
         onBack={back}
         onNext={next}
-        nextLabel={isLast ? 'סיום' : 'הבא'}
+        nextLabel={isLast ? (acc.practice ? 'לסיים את התרגול' : 'סיום') : 'הבא'}
         nextVariant={isLast ? 'success' : 'primary'}
       />
+      </div>
     </Screen>
   )
 }

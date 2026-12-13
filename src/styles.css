@@ -497,3 +497,13 @@ button { cursor: pointer; }
 .ocr-clear-buttons button { flex: 1; min-height: 52px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; border: 2px solid var(--danger); }
 .ocr-clear-yes { background: var(--danger); color: #fff; }
 .ocr-clear-no { background: var(--surface); color: var(--text, inherit); border-color: var(--border) !important; }
+
+/* Practice mode */
+.status-pill.practice { background: #e7e3fb; color: #4b3aa8; }
+.practice-banner { margin: 0 0 10px; padding: 10px 14px; border-radius: 12px; background: #e7e3fb; color: #2e2370; font-weight: 700; font-size: 1.05rem; border: 2px solid #8b7be0; }
+.practice-toast { position: fixed; inset-inline: 16px; bottom: 96px; z-index: 50; margin: 0; padding: 14px 16px; border-radius: 14px; background: #2e2370; color: #fff; font-size: 1.1rem; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+.practice-list { margin: 8px 0 18px; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 1.15rem; line-height: 1.5; }
+.practice-list li { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.practice-done { text-align: center; padding: 24px 0 10px; }
+.practice-done-icon { font-size: 4rem; margin: 0; }
+.practice-done h1 { font-size: 2rem; margin: 8px 0; }
