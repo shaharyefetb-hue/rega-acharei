@@ -2,20 +2,20 @@ import { ensureDeviceId, deviceDescription } from './device.js'
 import { APP_VERSION } from './update.js'
 
 // Feedback goes to the project owner's Google Form (answers land in their Google Sheet).
-// To connect a form: fill FORM_ID and the entry numbers below (see FEEDBACK-SETUP.md).
-// Until then, feedback is kept on the phone and sent once a form is connected.
+// Form: "רגע אחרי – חוות דעת" in the app's own Google account (rega.acharei.app).
+// If the phone is offline, feedback waits on the phone and is sent next time.
 export const FEEDBACK_FORM = {
-  formId: '',
+  formId: '1FAIpQLSebiA3EcC1qf25gGNAC041EH6k_sBEPfpqZi71bAZ0NMxdJVQ',
   entries: {
-    ease: '', // how easy (1–5)
-    hard: '', // where it was hard
-    improve: '', // what would make it better
-    recommend: '', // would recommend
-    email: '',
-    deviceId: '',
-    device: '',
-    version: '',
-    context: '' // after practice / after a real accident / from settings
+    ease: '47559087', // how easy (1–5)
+    hard: '225613955', // where it was hard
+    improve: '1895747788', // what would make it better
+    recommend: '1381419670', // would recommend
+    email: '1375226216',
+    deviceId: '801510535',
+    device: '1368657573',
+    version: '533346606',
+    context: '1560452959' // after practice / after a real accident / from settings
   }
 }
 
