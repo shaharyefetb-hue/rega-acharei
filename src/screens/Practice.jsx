@@ -20,12 +20,12 @@ export function PracticeStart() {
   }
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="תרגול" explain="עוברים על כל השלבים, כאילו קרתה תאונה – כדי שביום אמת זה יהיה מוכר." />
+      <ScreenTitle title="תרגול" explain="עוברים על כל השלבים, כאילו קרתה תאונה, כדי שביום אמת זה יהיה מוכר." />
       <ul className="practice-list">
-        <li><PhoneOff className="inline-icon" aria-hidden="true" /> לא מתקשרים לאף אחד – גם לא למשטרה או למד"א.</li>
+        <li><PhoneOff className="inline-icon" aria-hidden="true" /> לא מתקשרים לאף אחד, גם לא למשטרה או למד"א.</li>
         <li><Send className="inline-icon" aria-hidden="true" /> לא שולחים שום דבר לאף אחד.</li>
         <li><Eraser className="inline-icon" aria-hidden="true" /> בסוף התרגול הכול נמחק.</li>
-        <li><Camera className="inline-icon" aria-hidden="true" /> אפשר לצלם כל דבר – למשל את הרישיון שלך במקום של הנהג השני.</li>
+        <li><Camera className="inline-icon" aria-hidden="true" /> אפשר לצלם כל דבר, למשל את הרישיון שלך במקום של הנהג השני.</li>
       </ul>
       <MenuButton icon={CirclePlay} label={busy ? 'רגע...' : 'להתחיל לתרגל'} onClick={busy ? undefined : start} />
       <BottomBar onBack={() => navigate('/')} />
@@ -39,7 +39,7 @@ export function PracticeDone() {
       <div className="practice-done">
         <ThumbsUp className="practice-done-icon" aria-hidden="true" />
         <h1>כל הכבוד!</h1>
-        <p className="explain">סיימת את כל התרגול. ביום אמת זה בדיוק אותו דבר – לוחצים "קרתה תאונה" והולכים צעד אחרי צעד.</p>
+        <p className="explain">סיימת את כל התרגול. ביום אמת זה בדיוק אותו דבר: לוחצים "קרתה תאונה" והולכים צעד אחרי צעד.</p>
         <p className="explain">כל מה שמילאת וצילמת בתרגול נמחק.</p>
       </div>
       <MenuButton icon={MessageCircle} label="איך היה? 4 שאלות קצרות" hint="עוזר לשפר את האפליקציה" onClick={() => navigate('/feedback/practice')} />

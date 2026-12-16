@@ -74,7 +74,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
       ) : (
         <details className="missing-list" open={missingCount <= 3}>
           <summary className="missing-title">
-            עוד חסרים {missingCount === 1 ? 'דבר אחד' : `${missingCount} דברים`} – אפשר להשלים גם אחר כך
+            עוד חסרים {missingCount === 1 ? 'דבר אחד' : `${missingCount} דברים`}. אפשר להשלים גם אחר כך
           </summary>
           {sections
             .filter((s) => s.missing.length > 0)
@@ -124,7 +124,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
           </button>
         ) : (
           <div className="confirm-box">
-            <p>בטוח למחוק את התאונה? אם מתחרטים – אפשר להחזיר אותה מיד אחרי המחיקה.</p>
+            <p>למחוק את התאונה? אם מתחרטים, אפשר להחזיר אותה מיד אחרי המחיקה.</p>
             <div className="yes-no">
               <button type="button" className="choice selected danger" onClick={onDelete}>כן, למחוק</button>
               <button type="button" className="choice" onClick={() => setConfirmDelete(false)}>לא</button>

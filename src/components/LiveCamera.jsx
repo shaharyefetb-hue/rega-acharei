@@ -184,7 +184,7 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
         <p className="field-warning">
           {failReason === 'denied'
             ? 'הטלפון לא נתן לאפליקציה להשתמש במצלמה. אפשר לאשר בהגדרות הטלפון, או לצלם עם מצלמת הטלפון.'
-            : 'לא הצלחנו לפתוח את המצלמה בתוך האפליקציה. אפשר לצלם עם מצלמת הטלפון – הסורק עדיין יסדר את התמונה.'}
+            : 'לא הצלחנו לפתוח את המצלמה בתוך האפליקציה. אפשר לצלם עם מצלמת הטלפון, והסורק עדיין יסדר את התמונה.'}
         </p>
         <div className="overlay-actions">
           <button type="button" className="big-action" onClick={useSystemCamera}>

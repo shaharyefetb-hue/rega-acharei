@@ -11,40 +11,40 @@ function SafePlace({ onConfirm, profile }) {
     <section className="safety">
       <div className="safety-alert">
         <p className="safety-alert-title">
-          <TriangleAlert className="inline-icon" aria-hidden="true" /> קודם כול – לעצור במקום בטוח
+          <TriangleAlert className="inline-icon" aria-hidden="true" /> עוצרים במקום בטוח
         </p>
-        <p>לפני שעונים על שאלות או מצלמים – לוודא שאנחנו לא עומדים על הכביש.</p>
+        <p>לא עומדים על הכביש. רק אחרי זה עונים על שאלות ומצלמים.</p>
       </div>
 
       <div className="checklist">
-        <p className="checklist-title">על כל כביש:</p>
+        <p className="checklist-title">בכל כביש</p>
         <ul>
           <li>להדליק אורות מצוקה (המשולש האדום ברכב)</li>
-          <li>אם הרכב נוסע ואין פצועים – לצלם את מיקום הרכבים ואז להוציא אותם מנתיב הנסיעה</li>
-          <li>לא לעמוד בין הרכבים ולא מאחוריהם</li>
+          <li>אם אין פצועים והרכב נוסע: לצלם איפה הרכבים עומדים, ואז להזיז אותם מהנתיב</li>
+          <li>לא לעמוד בין הרכבים או מאחוריהם</li>
         </ul>
       </div>
 
       <div className="checklist highway">
         <p className="checklist-title">
-          בכביש מהיר או בין-עירוני:
+          בכביש מהיר או בין עירוני
         </p>
         <ul>
-          <li>ללבוש אפוד זוהר עוד לפני שיוצאים מהרכב</li>
-          <li>לצאת מהדלת שבצד השוליים – לא לצד הכביש</li>
-          <li>לעמוד מחוץ לכביש, מאחורי מעקה הבטיחות אם יש</li>
-          <li>להציב משולש אזהרה במרחק מאחורי הרכב</li>
-          <li>אם אי אפשר לצאת בבטחה – להישאר ברכב עם חגורה ולחייג 100</li>
+          <li>ללבוש אפוד זוהר לפני שיוצאים מהרכב</li>
+          <li>לצאת מהדלת שבצד השוליים</li>
+          <li>לעמוד מחוץ לכביש, מאחורי המעקה אם יש</li>
+          <li>להציב משולש אזהרה הרחק מאחורי הרכב</li>
+          <li>אם אי אפשר לצאת בבטחה: להישאר ברכב, עם חגורה, ולחייג 100</li>
         </ul>
       </div>
 
       <a className="call-button police small" href="tel:100">
-        <Phone className="inline-icon" aria-hidden="true" /> צריך עזרה? משטרה – 100
+        <Phone className="inline-icon" aria-hidden="true" /> משטרה 100
       </a>
       <CallContact profile={profile} small />
 
       <button type="button" className="big-action success" onClick={onConfirm}>
-        <CircleCheck className="inline-icon" aria-hidden="true" /> אנחנו במקום בטוח – אפשר להמשיך
+        <CircleCheck className="inline-icon" aria-hidden="true" /> אנחנו במקום בטוח, להמשיך
       </button>
     </section>
   )
@@ -77,13 +77,13 @@ function Injured({ answer, onAnswer, profile }) {
         <div className="emergency">
           <p className="emergency-title">לחייג עכשיו:</p>
           <a className="call-button mda" href="tel:101">
-            <Phone className="inline-icon" aria-hidden="true" /> מד"א – 101
+            <Phone className="inline-icon" aria-hidden="true" /> מד"א 101
           </a>
           <a className="call-button police" href="tel:100">
-            <Phone className="inline-icon" aria-hidden="true" /> משטרה – 100
+            <Phone className="inline-icon" aria-hidden="true" /> משטרה 100
           </a>
           <a className="call-button fire" href="tel:102">
-            <Phone className="inline-icon" aria-hidden="true" /> כבאות – 102
+            <Phone className="inline-icon" aria-hidden="true" /> כבאות 102
           </a>
           <CallContact profile={profile} small />
           <p className="warning">כשיש פצועים: לא להזיז את הרכבים ולחכות למשטרה.</p>

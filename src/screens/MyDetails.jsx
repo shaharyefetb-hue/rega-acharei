@@ -12,8 +12,8 @@ import { autofillProfile } from '../lib/autofill.js'
 import { myDetailsText, shareText } from '../lib/report.js'
 
 const MY_DOCS = [
-  ['myLicenseFront', 'הרישיון שלי – צד קדמי'],
-  ['myLicenseBack', 'הרישיון שלי – צד אחורי'],
+  ['myLicenseFront', 'הרישיון שלי, צד קדמי'],
+  ['myLicenseBack', 'הרישיון שלי, צד אחורי'],
   ['myCarLicense', 'רישיון הרכב שלי'],
   ['myInsurance', 'תעודת הביטוח שלי']
 ]
@@ -69,17 +69,17 @@ export function MyDetails() {
   return (
     <Screen withBottomBar>
       <ScreenTitle title="הפרטים שלי" explain="ממלאים פעם אחת, בזמן רגוע. ביום של תאונה רק מראים לנהג השני." />
-      <HelpBox text='הכי קל: לצלם את המסמכים – והפרטים יתמלאו לבד. אפשר גם לבקש מבן משפחה למלא את המסך הזה.' />
+      <HelpBox text='הכי קל לצלם את המסמכים, והפרטים יתמלאו לבד. אפשר גם לבקש מבן משפחה למלא את המסך הזה.' />
 
       <MenuButton icon={Eye} label="להראות לנהג השני" hint="מסך גדול וברור עם הפרטים" onClick={() => navigate('/my-details/show')} />
 
       <section className="form">
-        <p className="sub-form-title">1. מצלמים את המסמכים – הפרטים יתמלאו לבד</p>
+        <p className="sub-form-title">1. מצלמים את המסמכים, והפרטים יתמלאו לבד</p>
         {MY_DOCS.map(([kind, label]) => (
           <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr[kind]} />
         ))}
 
-        <p className="sub-form-title">2. בודקים ומשלימים – עליי</p>
+        <p className="sub-form-title">2. בודקים ומשלימים</p>
         <TextField label="שם מלא בעברית" value={p.name} onChange={update('name')} auto={auto('name')} />
         <TextField label="שם מלא באנגלית" dir="ltr" value={p.nameEn || ''} onChange={update('nameEn')} auto={auto('nameEn')} />
         <TextField label="טלפון" type="tel" inputMode="tel" value={p.phone} onChange={update('phone')} />
@@ -147,7 +147,7 @@ export function ShowMyDetails() {
           <button type="button" className="big-action" onClick={() => shareText(myDetailsText(p))}>
             <MessageCircle className="inline-icon" aria-hidden="true" /> לשלוח את הפרטים שלי לנהג השני
           </button>
-          <p className="field-hint">נפתח וואטסאפ – בוחרים את הנהג השני (או מקלידים את המספר שלו).</p>
+          <p className="field-hint">נפתח וואטסאפ. בוחרים את הנהג השני (או מקלידים את המספר שלו).</p>
           {p.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => shareText(myDetailsText(p), p.familyPhone)}>
               <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{p.familyName || 'איש הקשר'}

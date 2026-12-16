@@ -23,7 +23,8 @@ function Banners() {
         <button type="button" className="banner" onClick={() => navigate('/my-details')}>
           <IdCard className="banner-icon" aria-hidden="true" />
           <span>
-            <strong>כדאי להתחיל כאן:</strong> למלא את הפרטים שלי פעם אחת (לצלם רישיון וביטוח). ככה ביום של תאונה הכול מוכן.
+            <strong className="banner-title">להשלים את הפרטים שלך</strong>
+            מצלמים רישיון וביטוח, 3 דקות. ביום של תאונה הכול יהיה מוכן.
           </span>
         </button>
       )}
@@ -31,7 +32,8 @@ function Banners() {
         <div className="banner install">
           <Smartphone className="banner-icon" aria-hidden="true" />
           <div>
-            <strong>להתקין את האפליקציה במסך הבית</strong> – כדי שתעבוד גם בלי אינטרנט.
+            <strong className="banner-title">להוסיף למסך הבית</strong>
+            ככה האפליקציה עובדת גם בלי אינטרנט.
             {installOpen ? (
               <InstallGuide />
             ) : (
@@ -67,7 +69,7 @@ export default function Home() {
       <header className="home-header">
         <img className="home-logo" src="./icon.svg" alt="" />
         <h1>רגע אחרי</h1>
-        <p className="explain">עוזרת לאסוף את כל הפרטים אחרי תאונה – צעד אחרי צעד</p>
+        <p className="explain">כל מה שצריך אחרי תאונה, במקום אחד</p>
       </header>
 
       <MenuButton
@@ -84,10 +86,10 @@ export default function Home() {
       <div className="menu-list">
         <MenuButton icon={IdCard} label="הפרטים שלי" hint="להראות לנהג השני" onClick={() => navigate('/my-details')} />
         <MenuButton icon={FolderOpen} label="התאונות הקודמות" onClick={() => navigate('/history')} />
-        <MenuButton icon={CirclePlay} label="סיור קצר באפליקציה" hint="דקה אחת – מה האפליקציה יודעת לעשות" onClick={() => navigate('/tour')} />
+        <MenuButton icon={CirclePlay} label="סיור קצר באפליקציה" onClick={() => navigate('/tour')} />
         <MenuButton icon={ClipboardList} label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
         <MenuButton icon={CircleHelp} label="שאלות נפוצות" onClick={() => navigate('/faq')} />
-        <MenuButton icon={Settings} label="הגדרות" hint="איש קשר לחירום, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
+        <MenuButton icon={Settings} label="הגדרות" onClick={() => navigate('/settings')} />
       </div>
     </Screen>
   )

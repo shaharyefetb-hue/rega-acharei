@@ -139,7 +139,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
     <Screen withBottomBar>
       <div onClickCapture={onClickCapture}>
       {acc.practice && (
-        <p className="practice-banner" role="note"><GraduationCap className="inline-icon" aria-hidden="true" /> זה תרגול – לא מתקשרים ולא שולחים באמת. בסוף הכול נמחק.</p>
+        <p className="practice-banner" role="note"><GraduationCap className="inline-icon" aria-hidden="true" /> זה תרגול. לא מתקשרים ולא שולחים באמת, ובסוף הכול נמחק.</p>
       )}
       {practiceMsg && <p className="practice-toast" role="status"><GraduationCap className="inline-icon" aria-hidden="true" /> {practiceMsg}</p>}
       <button type="button" className="home-link" onClick={() => navigate('/')}>

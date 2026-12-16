@@ -51,7 +51,7 @@ export function HelpBox({ text }) {
 
 export function ProgressBar({ current, total }) {
   return (
-    <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current}>
+    <div className="progress" role="progressbar" aria-label="התקדמות" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current}>
       <div className="progress-label">שלב {current} מתוך {total}</div>
       <div className="progress-track">
         <div className="progress-fill" style={{ width: `${(current / total) * 100}%` }} />

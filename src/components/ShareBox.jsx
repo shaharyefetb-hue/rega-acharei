@@ -39,7 +39,7 @@ export default function ShareBox({ acc, photos }) {
               <button type="button" className="big-action" onClick={() => emailReport(acc, family)}>
                 <Mail className="inline-icon" aria-hidden="true" /> לשלוח למייל שלי
               </button>
-              <p className="field-hint" dir="auto">נפתח המייל עם כל הפרטים, אל {family.email} – רק ללחוץ "שליחה".</p>
+              <p className="field-hint" dir="auto">נפתח המייל עם כל הפרטים, אל {family.email}. נשאר רק ללחוץ "שליחה".</p>
             </>
           )}
           <button type="button" className="big-action" onClick={sendPdf} disabled={!!busy}>

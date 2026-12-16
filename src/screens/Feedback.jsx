@@ -55,7 +55,7 @@ export default function Feedback({ context = 'settings' }) {
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="איך היה?" explain="4 שאלות קצרות – אפשר לענות רק על מה שרוצים." />
+      <ScreenTitle title="איך היה?" explain="4 שאלות קצרות. אפשר לענות רק על מה שרוצים." />
 
       <section className="form">
         <p className="sub-form-title">1. כמה קל היה להשתמש באפליקציה?</p>
@@ -89,7 +89,7 @@ export default function Feedback({ context = 'settings' }) {
             </button>
           ))}
         </div>
-        <p className="field-hint">יחד עם התשובות נשלחים המייל שלך וסוג הטלפון – בלי שום פרט מהתאונות.</p>
+        <p className="field-hint">יחד עם התשובות נשלחים המייל שלך וסוג הטלפון, בלי שום פרט מהתאונות.</p>
       </section>
 
       <BottomBar onBack={() => navigate('/')} onNext={nothing ? undefined : submit} nextLabel="לשלוח" nextVariant="success" />

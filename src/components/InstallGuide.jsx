@@ -25,7 +25,7 @@ export default function InstallGuide() {
         <li>לפתוח את האתר בדפדפן <strong>Safari</strong></li>
         <li>ללחוץ על כפתור השיתוף <Share className="inline-icon" aria-hidden="true" /> (ריבוע עם חץ למעלה, בתחתית המסך)</li>
         <li>לגלול ולבחור <strong>"הוספה למסך הבית"</strong></li>
-        <li>ללחוץ <strong>"הוסף"</strong> – והאייקון יופיע במסך הבית</li>
+        <li>ללחוץ <strong>"הוסף"</strong>, והאייקון יופיע במסך הבית</li>
       </ol>
     )
   }

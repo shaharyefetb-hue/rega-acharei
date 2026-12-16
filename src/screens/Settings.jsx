@@ -12,7 +12,7 @@ import { APP_VERSION } from '../lib/update.js'
 // The address the app is installed from (the same page the user is on, without the screen part).
 const appLink = () => location.href.split('#')[0].split('?')[0]
 const inviteText = () =>
-  'מצאתי אפליקציה שעוזרת לאסוף את כל הפרטים אחרי תאונת דרכים – צעד אחרי צעד, בחינם, והמידע נשאר רק בטלפון.\n' +
+  'מצאתי אפליקציה שעוזרת לאסוף את כל הפרטים אחרי תאונת דרכים, צעד אחרי צעד. היא בחינם, והמידע נשאר רק בטלפון.\n' +
   'לפתוח את הקישור ואז "הוספה למסך הבית":\n' +
   appLink()
 
@@ -111,7 +111,7 @@ export default function Settings() {
 
       <section className="form">
         <p className="sub-form-title"><HardDrive className="inline-icon" aria-hidden="true" /> גיבוי</p>
-        <p className="field-hint">קובץ אחד עם כל התאונות, הפרטים והתמונות – למקרה שמחליפים טלפון.</p>
+        <p className="field-hint">קובץ אחד עם כל התאונות, הפרטים והתמונות, למקרה שמחליפים טלפון.</p>
         <button type="button" className="big-action secondary" onClick={doBackup} disabled={busy}>
           <Download className="inline-icon" aria-hidden="true" /> ליצור קובץ גיבוי
         </button>
@@ -119,7 +119,7 @@ export default function Settings() {
           <Upload className="inline-icon" aria-hidden="true" /> לשחזר מגיבוי
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={doRestore} />
-        <p className="field-hint">שחזור רק מוסיף – הוא לא מוחק שום דבר שכבר בטלפון.</p>
+        <p className="field-hint">שחזור רק מוסיף. הוא לא מוחק שום דבר שכבר בטלפון.</p>
         {backupMsg && <p className={backupMsg.ok ? 'summary-ok' : 'field-warning'} role="status">{backupMsg.text}</p>}
       </section>
 
@@ -129,8 +129,8 @@ export default function Settings() {
           <li>כל הפרטים, התמונות וההקלטות נשמרים רק בטלפון הזה.</li>
           <li>שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).</li>
           <li>קריאת המסמכים נעשית בתוך הטלפון, גם בלי אינטרנט.</li>
-          <li>המפה והכתובת משתמשות באינטרנט (OpenStreetMap) – נשלח רק המיקום, בלי פרטים אישיים.</li>
-          <li>חוות דעת נשלחת רק כשממלאים את השאלון ולוחצים "לשלוח" – עם המייל וסוג הטלפון, בלי שום פרט מהתאונות.</li>
+          <li>המפה והכתובת משתמשות באינטרנט (OpenStreetMap). נשלח רק המיקום, בלי פרטים אישיים.</li>
+          <li>חוות דעת נשלחת רק כשממלאים את השאלון ולוחצים "לשלוח". נשלחים המייל וסוג הטלפון, בלי שום פרט מהתאונות.</li>
         </ul>
       </section>
 

@@ -24,7 +24,7 @@ export function TextField({ label, value, onChange, type = 'text', inputMode, hi
       )}
       {warning && <p className="field-warning">{warning}</p>}
       {auto && value && !warning && (
-        <p className="field-auto"><Sparkles className="inline-icon" aria-hidden="true" /> מולא לבד מהסריקה – כדאי לבדוק שזה נכון</p>
+        <p className="field-auto"><Sparkles className="inline-icon" aria-hidden="true" /> מולא לבד מהסריקה. כדאי לבדוק שזה נכון</p>
       )}
       {hint && !warning && !(auto && value) && <p className="field-hint">{hint}</p>}
     </div>
@@ -73,7 +73,7 @@ function CopyReport({ report }) {
   return (
     <div className="ocr-report">
       <button type="button" className="text-button" onClick={copy}>
-        {copied ? '✓ הועתק – אפשר להדביק בהודעה' : <><Copy className="inline-icon" aria-hidden="true" /> להעתיק לבדיקה – בלי פרטים אישיים</>}
+        {copied ? '✓ הועתק. אפשר להדביק בהודעה' : <><Copy className="inline-icon" aria-hidden="true" /> להעתיק לבדיקה (בלי פרטים אישיים)</>}
       </button>
       <p className="field-hint">כל האותיות והספרות מוחלפות בסימנים. נשאר רק איפה כל דבר נמצא על המסמך.</p>
     </div>
@@ -117,7 +117,7 @@ export function OcrNote({ status, onReplace, onClear }) {
         <p><Sparkles className="inline-icon" aria-hidden="true" /> מילאנו לבד: {status.filled.join(', ')}. כדאי לבדוק למטה שזה נכון.</p>
       )}
       {status.state === 'none' && skipped.length === 0 && (
-        <p>לא הצלחנו לקרוא פרטים מהמסמך – התמונה שמורה, ואפשר להקליד למטה. כדאי לנסות לצלם שוב: קרוב יותר, בלי השתקפות אור.</p>
+        <p>לא הצלחנו לקרוא את הפרטים. התמונה שמורה, ואפשר להקליד למטה. כדאי לנסות לצלם שוב: קרוב יותר, בלי השתקפות אור.</p>
       )}
       {status.state === 'cleared' && (
         <p><Eraser className="inline-icon" aria-hidden="true" /> הפרטים נוקו. אפשר להקליד אותם למטה, או לצלם את המסמך שוב.</p>

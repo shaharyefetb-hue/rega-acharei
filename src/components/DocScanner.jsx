@@ -148,13 +148,13 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
                 <p className="field-warning">לא הצלחנו למצוא את שולי המסמך. אפשר ללחוץ "לתקן את המסגרת" או לצלם שוב.</p>
               )}
               {!work.cvOk && (
-                <p className="field-warning">הסורק לא הצליח לפעול בטלפון הזה ({work.cvError}) – נשמרת התמונה כמו שהיא.</p>
+                <p className="field-warning">הסורק לא הצליח לפעול בטלפון הזה ({work.cvError}). התמונה נשמרה כמו שהיא.</p>
               )}
-              {work.quality?.blurry && <p className="field-warning">התמונה קצת מטושטשת – כדאי לצלם שוב ולהחזיק את הטלפון יציב.</p>}
-              {work.quality?.dark && <p className="field-warning">התמונה חשוכה – כדאי לצלם במקום מואר יותר.</p>}
+              {work.quality?.blurry && <p className="field-warning">התמונה קצת מטושטשת. כדאי לצלם שוב ולהחזיק את הטלפון יציב.</p>}
+              {work.quality?.dark && <p className="field-warning">התמונה חשוכה. כדאי לצלם במקום מואר יותר.</p>}
               <div className="overlay-actions">
                 <button type="button" className="big-action success" onClick={save}>
-                  <CircleCheck className="inline-icon" aria-hidden="true" /> ברור – לשמור
+                  <CircleCheck className="inline-icon" aria-hidden="true" /> ברור, לשמור
                 </button>
                 <button type="button" className="big-action secondary" onClick={takePhoto}>
                   <Camera className="inline-icon" aria-hidden="true" /> לצלם שוב

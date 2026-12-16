@@ -88,7 +88,7 @@ export default function VoiceNote({ owner, kind, label = 'להקליט בקול'
 
       {state === 'recording' ? (
         <button type="button" className="big-action recording" onClick={() => stop()}>
-          <span className="rec-dot" aria-hidden="true" /> מקליטים... {clock(seconds)} – ללחוץ לסיום
+          <span className="rec-dot" aria-hidden="true" /> מקליטים... {clock(seconds)}. ללחוץ כדי לסיים
         </button>
       ) : (
         <button type="button" className="big-action secondary" onClick={start}>
@@ -98,7 +98,7 @@ export default function VoiceNote({ owner, kind, label = 'להקליט בקול'
       {state === 'denied' && (
         <p className="field-warning">הטלפון לא נתן גישה למיקרופון. אפשר לאשר בהגדרות הטלפון, או פשוט לכתוב.</p>
       )}
-      {state === 'unsupported' && <p className="field-warning">בטלפון הזה אי אפשר להקליט מהאפליקציה – אפשר לכתוב.</p>}
+      {state === 'unsupported' && <p className="field-warning">בטלפון הזה אי אפשר להקליט מהאפליקציה. אפשר לכתוב.</p>}
     </div>
   )
 }

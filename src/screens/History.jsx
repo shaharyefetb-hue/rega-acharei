@@ -28,7 +28,7 @@ export default function History() {
         <div className="undo-box" role="status">
           <p><Trash2 className="inline-icon" aria-hidden="true" /> התאונה נמחקה.</p>
           <button type="button" className="big-action secondary" onClick={undo}>
-            <Undo2 className="inline-icon" aria-hidden="true" /> טעות – להחזיר אותה
+            <Undo2 className="inline-icon" aria-hidden="true" /> טעות, להחזיר אותה
           </button>
         </div>
       )}
