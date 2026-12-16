@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Angry, Frown, Heart, Laugh, Meh, Smile } from 'lucide-react'
 import { useState } from 'react'
 import { navigate } from '../router.js'
@@ -7,12 +8,13 @@ import { useProfile } from '../components/EmergencyContact.jsx'
 import { sendFeedback } from '../lib/feedback.js'
 
 const EASE = [
-  ['1', Angry, 'קשה מאוד'],
-  ['2', Frown, 'קשה'],
-  ['3', Meh, 'בסדר'],
-  ['4', Smile, 'קל'],
-  ['5', Laugh, 'קל מאוד']
+  ['1', Angry, t('קשה מאוד')],
+  ['2', Frown, t('קשה')],
+  ['3', Meh, t('בסדר')],
+  ['4', Smile, t('קל')],
+  ['5', Laugh, t('קל מאוד')]
 ]
+// Sent to the form in Hebrew whatever the app language (the form's answers are in Hebrew); shown translated.
 const HARD = ['הכול היה ברור', 'הסריקה של המסמכים', 'המפה והמיקום', 'הצילומים', 'הקלדת הפרטים', 'שליחת הדוח', 'למצוא כפתורים', 'הטקסט קטן מדי']
 const RECOMMEND = ['כן', 'אולי', 'לא']
 
@@ -43,10 +45,10 @@ export default function Feedback({ context = 'settings' }) {
       <Screen withBottomBar>
         <div className="practice-done">
           <Heart className="practice-done-icon" aria-hidden="true" />
-          <h1>תודה רבה!</h1>
-          <p className="explain">חוות הדעת שלך עוזרת לשפר את האפליקציה לכל המשפחה.</p>
+          <h1>{t('תודה רבה!')}</h1>
+          <p className="explain">{t('חוות הדעת שלך עוזרת לשפר את האפליקציה לכל המשפחה.')}</p>
         </div>
-        <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" nextVariant="success" />
+        <BottomBar onNext={() => navigate('/')} nextLabel={t('לדף הבית')} nextVariant="success" />
       </Screen>
     )
   }
@@ -55,10 +57,10 @@ export default function Feedback({ context = 'settings' }) {
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="איך היה?" explain="4 שאלות קצרות. אפשר לענות רק על מה שרוצים." />
+      <ScreenTitle title={t('איך היה?')} explain={t('4 שאלות קצרות. אפשר לענות רק על מה שרוצים.')} />
 
       <section className="form">
-        <p className="sub-form-title">1. כמה קל היה להשתמש באפליקציה?</p>
+        <p className="sub-form-title">{t('1. כמה קל היה להשתמש באפליקציה?')}</p>
         <div className="ease-row">
           {EASE.map(([v, Face, label]) => (
             <button key={v} type="button" className={`ease-choice ${ease === v ? 'selected' : ''}`} aria-pressed={ease === v} onClick={() => setEase(v)}>
@@ -68,31 +70,31 @@ export default function Feedback({ context = 'settings' }) {
           ))}
         </div>
 
-        <p className="sub-form-title">2. איפה היה קשה או לא ברור?</p>
+        <p className="sub-form-title">{t('2. איפה היה קשה או לא ברור?')}</p>
         <div className="chips">
           {HARD.map((h) => (
             <button key={h} type="button" className={`chip ${hard.includes(h) ? 'selected' : ''}`} aria-pressed={hard.includes(h)} onClick={() => toggleHard(h)}>
-              {hard.includes(h) ? '✓ ' : ''}{h}
+              {hard.includes(h) ? '✓ ' : ''}{t(h)}
             </button>
           ))}
         </div>
-        <TextField label="משהו אחר?" value={hardText} onChange={setHardText} multiline />
+        <TextField label={t('משהו אחר?')} value={hardText} onChange={setHardText} multiline />
 
-        <p className="sub-form-title">3. מה היה עוזר לשפר את האפליקציה?</p>
-        <TextField label="רעיון, בקשה או משהו שחסר" value={improve} onChange={setImprove} multiline />
+        <p className="sub-form-title">{t('3. מה היה עוזר לשפר את האפליקציה?')}</p>
+        <TextField label={t('רעיון, בקשה או משהו שחסר')} value={improve} onChange={setImprove} multiline />
 
-        <p className="sub-form-title">4. היית ממליץ/ה עליה למשפחה ולחברים?</p>
+        <p className="sub-form-title">{t('4. היית ממליץ/ה עליה למשפחה ולחברים?')}</p>
         <div className="yes-no three">
           {RECOMMEND.map((r) => (
             <button key={r} type="button" className={`choice ${recommend === r ? 'selected ok' : ''}`} aria-pressed={recommend === r} onClick={() => setRecommend(r)}>
-              {r}
+              {t(r)}
             </button>
           ))}
         </div>
-        <p className="field-hint">יחד עם התשובות נשלחים המייל שלך וסוג הטלפון, בלי שום פרט מהתאונות.</p>
+        <p className="field-hint">{t('יחד עם התשובות נשלחים המייל שלך וסוג הטלפון, בלי שום פרט מהתאונות.')}</p>
       </section>
 
-      <BottomBar onBack={() => navigate('/')} onNext={nothing ? undefined : submit} nextLabel="לשלוח" nextVariant="success" />
+      <BottomBar onBack={() => navigate('/')} onNext={nothing ? undefined : submit} nextLabel={t('לשלוח')} nextVariant="success" />
     </Screen>
   )
 }

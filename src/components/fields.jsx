@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Copy, Eraser, Sparkles } from 'lucide-react'
 import { useId, useState } from 'react'
 
@@ -24,14 +25,14 @@ export function TextField({ label, value, onChange, type = 'text', inputMode, hi
       )}
       {warning && <p className="field-warning">{warning}</p>}
       {auto && value && !warning && (
-        <p className="field-auto"><Sparkles className="inline-icon" aria-hidden="true" /> מולא לבד מהסריקה. כדאי לבדוק שזה נכון</p>
+        <p className="field-auto"><Sparkles className="inline-icon" aria-hidden="true" /> {t('מולא לבד מהסריקה. כדאי לבדוק שזה נכון')}</p>
       )}
       {hint && !warning && !(auto && value) && <p className="field-hint">{hint}</p>}
     </div>
   )
 }
 
-export function YesNo({ question, value, onChange, yesLabel = 'כן', noLabel = 'לא' }) {
+export function YesNo({ question, value, onChange, yesLabel = t('כן'), noLabel = t('לא') }) {
   return (
     <div className="field">
       <p className="field-question">{question}</p>
@@ -67,15 +68,15 @@ function CopyReport({ report }) {
       await navigator.clipboard.writeText(report)
       setCopied(true)
     } catch {
-      window.prompt('להעתיק מכאן:', report)
+      window.prompt(t('להעתיק מכאן:'), report)
     }
   }
   return (
     <div className="ocr-report">
       <button type="button" className="text-button" onClick={copy}>
-        {copied ? '✓ הועתק. אפשר להדביק בהודעה' : <><Copy className="inline-icon" aria-hidden="true" /> להעתיק לבדיקה (בלי פרטים אישיים)</>}
+        {copied ? t('✓ הועתק. אפשר להדביק בהודעה') : <><Copy className="inline-icon" aria-hidden="true" /> {t('להעתיק לבדיקה (בלי פרטים אישיים)')}</>}
       </button>
-      <p className="field-hint">כל האותיות והספרות מוחלפות בסימנים. נשאר רק איפה כל דבר נמצא על המסמך.</p>
+      <p className="field-hint">{t('כל האותיות והספרות מוחלפות בסימנים. נשאר רק איפה כל דבר נמצא על המסמך.')}</p>
     </div>
   )
 }
@@ -86,16 +87,16 @@ function ClearButton({ onClear }) {
   if (!asking) {
     return (
       <button type="button" className="text-button ocr-clear" onClick={() => setAsking(true)}>
-        <Eraser className="inline-icon" aria-hidden="true" /> נקרא לא טוב? לנקות את כל הפרטים שנקראו
+        <Eraser className="inline-icon" aria-hidden="true" /> {t('נקרא לא טוב? לנקות את כל הפרטים שנקראו')}
       </button>
     )
   }
   return (
     <div className="ocr-clear-ask">
-      <p>למחוק את כל הפרטים שמולאו מהמסמך הזה? התמונה נשארת.</p>
+      <p>{t('למחוק את כל הפרטים שמולאו מהמסמך הזה? התמונה נשארת.')}</p>
       <div className="ocr-clear-buttons">
-        <button type="button" className="ocr-clear-yes" onClick={() => { setAsking(false); onClear() }}>כן, לנקות</button>
-        <button type="button" className="ocr-clear-no" onClick={() => setAsking(false)}>לא, להשאיר</button>
+        <button type="button" className="ocr-clear-yes" onClick={() => { setAsking(false); onClear() }}>{t('כן, לנקות')}</button>
+        <button type="button" className="ocr-clear-no" onClick={() => setAsking(false)}>{t('לא, להשאיר')}</button>
       </div>
     </div>
   )
@@ -106,7 +107,7 @@ export function OcrNote({ status, onReplace, onClear }) {
   if (status.state === 'reading') {
     return (
       <p className="ocr-note reading" role="status">
-        <span className="mini-spinner" aria-hidden="true" /> קוראים את הפרטים מהמסמך... (כ-10 שניות) אפשר להמשיך בינתיים
+        <span className="mini-spinner" aria-hidden="true" /> {t('קוראים את הפרטים מהמסמך... (כ-10 שניות) אפשר להמשיך בינתיים')}
       </p>
     )
   }
@@ -114,26 +115,26 @@ export function OcrNote({ status, onReplace, onClear }) {
   return (
     <div className={`ocr-note ${status.state === 'done' ? 'done' : 'none'}`} role="status">
       {status.state === 'done' && (
-        <p><Sparkles className="inline-icon" aria-hidden="true" /> מילאנו לבד: {status.filled.join(', ')}. כדאי לבדוק למטה שזה נכון.</p>
+        <p><Sparkles className="inline-icon" aria-hidden="true" /> {t('מילאנו לבד: {0}. כדאי לבדוק למטה שזה נכון.', [status.filled.join(', ')])}</p>
       )}
       {status.state === 'none' && skipped.length === 0 && (
-        <p>לא הצלחנו לקרוא את הפרטים. התמונה שמורה, ואפשר להקליד למטה. כדאי לנסות לצלם שוב: קרוב יותר, בלי השתקפות אור.</p>
+        <p>{t('לא הצלחנו לקרוא את הפרטים. התמונה שמורה, ואפשר להקליד למטה. כדאי לנסות לצלם שוב: קרוב יותר, בלי השתקפות אור.')}</p>
       )}
       {status.state === 'cleared' && (
-        <p><Eraser className="inline-icon" aria-hidden="true" /> הפרטים נוקו. אפשר להקליד אותם למטה, או לצלם את המסמך שוב.</p>
+        <p><Eraser className="inline-icon" aria-hidden="true" /> {t('הפרטים נוקו. אפשר להקליד אותם למטה, או לצלם את המסמך שוב.')}</p>
       )}
       {status.state === 'error' && (
-        <p>קריאת המסמכים לא עבדה בטלפון הזה ({status.error}). התמונה שמורה, ואפשר להקליד למטה.</p>
+        <p>{t('קריאת המסמכים לא עבדה בטלפון הזה ({0}). התמונה שמורה, ואפשר להקליד למטה.', [status.error])}</p>
       )}
       {skipped.length > 0 && (
         <>
-          <p>בסריקה מצאנו פרטים ששונים ממה שכבר כתוב, ולא שינינו אותם:</p>
+          <p>{t('בסריקה מצאנו פרטים ששונים ממה שכבר כתוב, ולא שינינו אותם:')}</p>
           <ul className="ocr-skipped">
             {skipped.map((s) => <li key={s}>{s}</li>)}
           </ul>
           {onReplace && (
             <button type="button" className="text-button" onClick={onReplace}>
-              להחליף בפרטים מהסריקה
+              {t('להחליף בפרטים מהסריקה')}
             </button>
           )}
         </>
@@ -141,8 +142,8 @@ export function OcrNote({ status, onReplace, onClear }) {
       {onClear && (status.state === 'done' || skipped.length > 0) && <ClearButton onClear={onClear} />}
       {status.text != null && (
         <details className="ocr-raw">
-          <summary>מה האפליקציה קראה מהמסמך?</summary>
-          <pre dir="auto">{status.text.trim() || '(לא נקרא שום טקסט)'}</pre>
+          <summary>{t('מה האפליקציה קראה מהמסמך?')}</summary>
+          <pre dir="auto">{status.text.trim() || t('(לא נקרא שום טקסט)')}</pre>
           {status.report && <CopyReport report={status.report} />}
         </details>
       )}
@@ -153,7 +154,7 @@ export function OcrNote({ status, onReplace, onClear }) {
 export function SavedNote() {
   return (
     <p className="saved-note" role="status">
-      <span aria-hidden="true">✓</span> הכול נשמר לבד בטלפון
+      <span aria-hidden="true">✓</span> {t('הכול נשמר לבד בטלפון')}
     </p>
   )
 }

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Camera, Flashlight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { detectCorners, loadOpenCv } from '../lib/scanner.js'
@@ -125,24 +126,24 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
         setVideoSize({ w: video.videoWidth, h: video.videoHeight })
         setQuad(corners)
         if (!corners) {
-          setHint('לכוון את המצלמה כך שכל המסמך ייכנס למסך, על רקע כהה')
+          setHint(t('לכוון את המצלמה כך שכל המסמך ייכנס למסך, על רקע כהה'))
           steadySince = null
           setSteady(0)
         } else {
           const share = polygonArea(corners) / (video.videoWidth * video.videoHeight)
           if (share < 0.2) {
-            setHint('להתקרב קצת למסמך')
+            setHint(t('להתקרב קצת למסמך'))
             steadySince = null
             setSteady(0)
           } else if (cornersMoved(corners, last, video.videoWidth) > 0.02) {
-            setHint('יופי! עכשיו להחזיק יציב...')
+            setHint(t('יופי! עכשיו להחזיק יציב...'))
             steadySince = Date.now()
             setSteady(0)
           } else {
             const held = Date.now() - (steadySince || Date.now())
             setSteady(Math.min(1, held / STEADY_MS))
             if (held >= STEADY_MS) {
-              setHint('מצלמים!')
+              setHint(t('מצלמים!'))
               capture(corners)
               return
             }
@@ -183,14 +184,14 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
         <p className="overlay-title">{label}</p>
         <p className="field-warning">
           {failReason === 'denied'
-            ? 'הטלפון לא נתן לאפליקציה להשתמש במצלמה. אפשר לאשר בהגדרות הטלפון, או לצלם עם מצלמת הטלפון.'
-            : 'לא הצלחנו לפתוח את המצלמה בתוך האפליקציה. אפשר לצלם עם מצלמת הטלפון, והסורק עדיין יסדר את התמונה.'}
+            ? t('הטלפון לא נתן לאפליקציה להשתמש במצלמה. אפשר לאשר בהגדרות הטלפון, או לצלם עם מצלמת הטלפון.')
+            : t('לא הצלחנו לפתוח את המצלמה בתוך האפליקציה. אפשר לצלם עם מצלמת הטלפון, והסורק עדיין יסדר את התמונה.')}
         </p>
         <div className="overlay-actions">
           <button type="button" className="big-action" onClick={useSystemCamera}>
-            <Camera className="inline-icon" aria-hidden="true" /> לצלם עם מצלמת הטלפון
+            <Camera className="inline-icon" aria-hidden="true" /> {t('לצלם עם מצלמת הטלפון')}
           </button>
-          <button type="button" className="big-action secondary" onClick={onCancel}>ביטול</button>
+          <button type="button" className="big-action secondary" onClick={onCancel}>{t('ביטול')}</button>
         </div>
       </div>
     )
@@ -222,19 +223,19 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
       <div className="live-controls">
         <p className="live-label">{label}</p>
         <p className="live-hint" role="status">
-          {status === 'starting' ? 'פותחים את המצלמה...' : !cvReady ? 'מכינים את הסורק... (אפשר כבר לצלם)' : hint}
+          {status === 'starting' ? t('פותחים את המצלמה...') : !cvReady ? t('מכינים את הסורק... (אפשר כבר לצלם)') : hint}
         </p>
-        <button type="button" className="shutter" onClick={() => capture(null)} disabled={status !== 'live'} aria-label="לצלם עכשיו">
+        <button type="button" className="shutter" onClick={() => capture(null)} disabled={status !== 'live'} aria-label={t('לצלם עכשיו')}>
           <span />
         </button>
         <div className="small-actions live-small">
           {torch !== null && (
             <button type="button" className="text-button" onClick={toggleTorch}>
-              <Flashlight className="inline-icon" aria-hidden="true" /> {torch ? 'לכבות פנס' : 'פנס'}
+              <Flashlight className="inline-icon" aria-hidden="true" /> {torch ? t('לכבות פנס') : t('פנס')}
             </button>
           )}
-          <button type="button" className="text-button" onClick={useSystemCamera}><Camera className="inline-icon" aria-hidden="true" /> מצלמת הטלפון / גלריה</button>
-          <button type="button" className="text-button" onClick={onCancel}>ביטול</button>
+          <button type="button" className="text-button" onClick={useSystemCamera}><Camera className="inline-icon" aria-hidden="true" /> {t('מצלמת הטלפון / גלריה')}</button>
+          <button type="button" className="text-button" onClick={onCancel}>{t('ביטול')}</button>
         </div>
       </div>
     </div>

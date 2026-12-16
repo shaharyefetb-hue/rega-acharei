@@ -1,3 +1,4 @@
+import { isRtl, lang, t } from '../lib/i18n.js'
 import { GraduationCap, Lock, WifiOff } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { navigate } from '../router.js'
@@ -8,33 +9,33 @@ import { BottomBar, Screen } from '../components/ui.jsx'
 const CARDS = [
   {
     img: 'home',
-    title: 'ביום של תאונה, כפתור אחד',
-    text: 'לוחצים על הכפתור האדום, והאפליקציה מובילה צעד אחרי צעד. הכפתור הירוק מתקשר מיד לאיש קשר.'
+    title: t('ביום של תאונה, כפתור אחד'),
+    text: t('לוחצים על הכפתור האדום, והאפליקציה מובילה צעד אחרי צעד. הכפתור הירוק מתקשר מיד לאיש קשר.')
   },
   {
     img: 'safety',
-    title: 'קודם כול בטיחות',
-    text: 'מה לעשות על הכביש ולמי להתקשר. אפשר ללחוץ "להקריא לי" ולשמוע.'
+    title: t('קודם כול בטיחות'),
+    text: t('מה לעשות על הכביש ולמי להתקשר. אפשר ללחוץ "להקריא לי" ולשמוע.')
   },
   {
     img: 'driver',
-    title: 'מצלמים, והפרטים מתמלאים לבד',
-    text: 'מצלמים את הרישיון של הנהג השני, והשם, תעודת הזהות ומספר הרישיון נכתבים לבד.'
+    title: t('מצלמים, והפרטים מתמלאים לבד'),
+    text: t('מצלמים את הרישיון של הנהג השני, והשם, תעודת הזהות ומספר הרישיון נכתבים לבד.')
   },
   {
     img: 'summary',
-    title: 'שום דבר לא נשכח',
-    text: 'האפליקציה בודקת מה עוד חסר, ומראה את כל הפרטים במקום אחד.'
+    title: t('שום דבר לא נשכח'),
+    text: t('האפליקציה בודקת מה עוד חסר, ומראה את כל הפרטים במקום אחד.')
   },
   {
     img: 'send',
-    title: 'דוח מסודר בלחיצה',
-    text: 'שולחים את הדוח לביטוח, למייל או למשפחה בוואטסאפ.'
+    title: t('דוח מסודר בלחיצה'),
+    text: t('שולחים את הדוח לביטוח, למייל או למשפחה בוואטסאפ.')
   },
   {
     icons: [WifiOff, Lock],
-    title: 'עובדת גם בלי קליטה',
-    text: 'המידע נשמר רק בטלפון שלך, ושום דבר לא נשלח בלי שבוחרים לשלוח. והכול בחינם.'
+    title: t('עובדת גם בלי קליטה'),
+    text: t('המידע נשמר רק בטלפון שלך, ושום דבר לא נשלח בלי שבוחרים לשלוח. והכול בחינם.')
   }
 ]
 
@@ -55,17 +56,19 @@ export function TourCards({ onDone, onSkip, finalLabel, top = null, extra = null
     if (touch.current == null) return
     const dx = e.changedTouches[0].clientX - touch.current
     touch.current = null
-    if (dx > 50) go(i + 1)
-    else if (dx < -50) go(i - 1)
+    // Swiping towards the start of the line moves forward: right in Hebrew, left in English.
+    const forward = isRtl ? dx : -dx
+    if (forward > 50) go(i + 1)
+    else if (forward < -50) go(i - 1)
   }
 
   return (
     <Screen withBottomBar>
       {top}
       <div className="tour-top">
-        <span className="tour-count">{i + 1} מתוך {CARDS.length}</span>
+        <span className="tour-count">{t('{0} מתוך {1}', [i + 1, CARDS.length])}</span>
         {!last && (
-          <button type="button" className="text-button muted" onClick={onSkip}>דילוג</button>
+          <button type="button" className="text-button muted" onClick={onSkip}>{t('דילוג')}</button>
         )}
       </div>
       <section className="tour-card" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-live="polite">
@@ -73,7 +76,7 @@ export function TourCards({ onDone, onSkip, finalLabel, top = null, extra = null
         <p className="explain">{card.text}</p>
         {card.img ? (
           <div className="tour-phone">
-            <img src={`./tour/${card.img}.webp`} alt="" />
+            <img src={`./tour/${lang === 'he' ? '' : lang + '/'}${card.img}.webp`} alt="" />
           </div>
         ) : (
           <p className="tour-icons" aria-hidden="true">{card.icons.map((Ic, n) => <Ic key={n} />)}</p>
@@ -86,7 +89,7 @@ export function TourCards({ onDone, onSkip, finalLabel, top = null, extra = null
       <BottomBar
         onBack={i > 0 ? () => go(i - 1) : undefined}
         onNext={() => go(i + 1)}
-        nextLabel={last ? finalLabel : 'הבא'}
+        nextLabel={last ? finalLabel : t('הבא')}
         nextVariant={last ? 'success' : 'primary'}
       />
     </Screen>
@@ -97,12 +100,12 @@ export function TourCards({ onDone, onSkip, finalLabel, top = null, extra = null
 export default function Tour() {
   return (
     <TourCards
-      finalLabel="לדף הבית"
+      finalLabel={t('לדף הבית')}
       onDone={() => navigate('/')}
       onSkip={() => navigate('/')}
       extra={
         <button type="button" className="text-button tour-practice" onClick={() => navigate('/practice')}>
-          <GraduationCap className="inline-icon" aria-hidden="true" /> רוצים לנסות את כל השלבים? לתרגול מלא
+          <GraduationCap className="inline-icon" aria-hidden="true" /> {t('רוצים לנסות את כל השלבים? לתרגול מלא')}
         </button>
       }
     />

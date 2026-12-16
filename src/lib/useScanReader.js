@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { useRef, useState } from 'react'
 import { readDocument } from './ocr.js'
 import { canReadKind, parserFor } from './autofill.js'
@@ -33,7 +34,7 @@ export function useScanReader({ get, apply, autofill }) {
     if (doc == null) return
     const { changes, filled } = autofill(get(), kind, doc, { overwrite: true })
     if (filled.length) apply(changes)
-    setFor(kind, { state: 'done', filled: filled.length ? filled : ['אין שינוי'], skipped: [], text: doc.text, report: maskedReport(doc, parserFor(kind)(doc), kind) })
+    setFor(kind, { state: 'done', filled: filled.length ? filled : [t('אין שינוי')], skipped: [], text: doc.text, report: maskedReport(doc, parserFor(kind)(doc), kind) })
   }
 
   // "Clear" – empties everything this document filled, when it was read wrong. The photo stays.

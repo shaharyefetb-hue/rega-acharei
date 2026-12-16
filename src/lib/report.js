@@ -1,3 +1,4 @@
+import { t, tb, isRtl } from './i18n.js'
 import { formatDateTime } from './format.js'
 import { mapLink } from './location.js'
 
@@ -5,20 +6,20 @@ import { mapLink } from './location.js'
 // as plain text (WhatsApp), and as a PDF file made on the phone.
 
 export const KIND_LABELS = {
-  driverLicenseFront: 'רישיון נהיגה של הנהג השני – קדמי',
-  driverLicenseBack: 'רישיון נהיגה של הנהג השני – אחורי',
-  driverIdCard: 'תעודת זהות של הנהג השני',
-  carLicense: 'רישיון הרכב השני',
-  insurance: 'תעודת ביטוח חובה של הנהג השני',
-  insuranceExtra: 'פוליסת מקיף / צד ג׳ של הנהג השני',
-  otherPlate: 'לוחית הרישוי של הרכב השני',
-  myDamage: 'הנזק ברכב שלנו',
-  otherDamage: 'הנזק ברכב השני',
-  myPlate: 'לוחית הרישוי של הרכב שלנו',
-  scene: 'המקום כולו',
-  signs: 'תמרורים ורמזורים',
-  road: 'סימנים על הכביש',
-  more: 'עוד תמונה'
+  driverLicenseFront: tb('רישיון נהיגה של הנהג השני – קדמי'),
+  driverLicenseBack: tb('רישיון נהיגה של הנהג השני – אחורי'),
+  driverIdCard: tb('תעודת זהות של הנהג השני'),
+  carLicense: tb('רישיון הרכב השני'),
+  insurance: tb('תעודת ביטוח חובה של הנהג השני'),
+  insuranceExtra: tb('פוליסת מקיף / צד ג׳ של הנהג השני'),
+  otherPlate: tb('לוחית הרישוי של הרכב השני'),
+  myDamage: tb('הנזק ברכב שלנו'),
+  otherDamage: tb('הנזק ברכב השני'),
+  myPlate: tb('לוחית הרישוי של הרכב שלנו'),
+  scene: tb('המקום כולו'),
+  signs: tb('תמרורים ורמזורים'),
+  road: tb('סימנים על הכביש'),
+  more: tb('עוד תמונה')
 }
 
 const KIND_ORDER = Object.keys(KIND_LABELS)
@@ -32,74 +33,74 @@ export function reportSections(acc, me) {
   const i = acc.insurance
   const sections = [
     {
-      title: 'פרטי התאונה',
+      title: tb('פרטי התאונה'),
       rows: [
-        ['מתי', formatDateTime(acc.when)],
-        ['איפה', join([acc.place, acc.placeNotes], ' – ')],
-        ['מיקום במפה', acc.coords ? mapLink(acc.coords) : ''],
-        ['האם היו פצועים', acc.injured === 'yes' ? 'כן' : acc.injured === 'no' ? 'לא' : '']
+        [tb('מתי'), formatDateTime(acc.when)],
+        [tb('איפה'), join([acc.place, acc.placeNotes], ' – ')],
+        [tb('מיקום במפה'), acc.coords ? mapLink(acc.coords) : ''],
+        [tb('האם היו פצועים'), acc.injured === 'yes' ? tb('כן') : acc.injured === 'no' ? tb('לא') : '']
       ]
     },
     {
-      title: 'הנהג השני',
+      title: tb('הנהג השני'),
       rows: [
-        ['שם', d.name],
-        ['שם באנגלית', d.nameEn],
-        ['טלפון', d.phone],
-        ['תעודת זהות', d.idNumber],
-        ['רישיון נהיגה', d.license],
-        ['כתובת', d.address]
+        [tb('שם'), d.name],
+        [tb('שם באנגלית'), d.nameEn],
+        [tb('טלפון'), d.phone],
+        [tb('תעודת זהות'), d.idNumber],
+        [tb('רישיון נהיגה'), d.license],
+        [tb('כתובת'), d.address]
       ]
     },
     {
-      title: 'הרכב השני',
+      title: tb('הרכב השני'),
       rows: [
-        ['מספר רכב', c.plate],
-        ['סוג ודגם', join([c.make, c.model])],
-        ['צבע', c.color],
-        ['הנהג הוא בעל הרכב', c.driverIsOwner === 'yes' ? 'כן' : c.driverIsOwner === 'no' ? 'לא' : ''],
-        ['בעל הרכב', c.driverIsOwner === 'no' ? c.ownerName : ''],
-        ['טלפון בעל הרכב', c.driverIsOwner === 'no' ? c.ownerPhone : ''],
-        ['ת״ז בעל הרכב', c.driverIsOwner === 'no' ? c.ownerId : '']
+        [tb('מספר רכב'), c.plate],
+        [tb('סוג ודגם'), join([c.make, c.model])],
+        [tb('צבע'), c.color],
+        [tb('הנהג הוא בעל הרכב'), c.driverIsOwner === 'yes' ? tb('כן') : c.driverIsOwner === 'no' ? tb('לא') : ''],
+        [tb('בעל הרכב'), c.driverIsOwner === 'no' ? c.ownerName : ''],
+        [tb('טלפון בעל הרכב'), c.driverIsOwner === 'no' ? c.ownerPhone : ''],
+        [tb('ת״ז בעל הרכב'), c.driverIsOwner === 'no' ? c.ownerId : '']
       ]
     },
     {
-      title: 'הביטוח של הנהג השני',
+      title: tb('הביטוח של הנהג השני'),
       rows: [
-        ['חברת ביטוח', i.company],
-        ['מספר פוליסה', i.policy],
-        ['סוכן', i.agentName],
-        ['טלפון הסוכן', i.agentPhone]
+        [tb('חברת ביטוח'), i.company],
+        [tb('מספר פוליסה'), i.policy],
+        [tb('סוכן'), i.agentName],
+        [tb('טלפון הסוכן'), i.agentPhone]
       ]
     },
     {
-      title: 'עדים',
+      title: tb('עדים'),
       rows: acc.witnesses
         .filter((w) => w.name || w.phone)
-        .map((w, n) => [`עד ${n + 1}`, join([w.name, w.phone], ' – ')])
+        .map((w, n) => [tb('עד {0}', [n + 1]), join([w.name, w.phone], ' – ')])
     },
     {
-      title: 'מה קרה',
+      title: tb('מה קרה'),
       rows: [
-        ['תיאור', acc.description],
-        ['מה הנהג השני אמר', acc.otherSaid]
+        [tb('תיאור'), acc.description],
+        [tb('מה הנהג השני אמר'), acc.otherSaid]
       ]
     }
   ]
   if (me) {
     sections.push({
-      title: 'הפרטים שלי (המדווח/ת)',
+      title: tb('הפרטים שלי (המדווח/ת)'),
       rows: [
-        ['שם', me.name],
-        ['שם באנגלית', me.nameEn],
-        ['טלפון', me.phone],
-        ['תעודת זהות', me.idNumber],
-        ['רישיון נהיגה', me.license],
-        ['מספר רכב', me.plate],
-        ['סוג ודגם', me.makeModel],
-        ['חברת ביטוח', me.insuranceCompany],
-        ['מספר פוליסה', me.policy],
-        ['סוכן', join([me.agentName, me.agentPhone], ' – ')]
+        [tb('שם'), me.name],
+        [tb('שם באנגלית'), me.nameEn],
+        [tb('טלפון'), me.phone],
+        [tb('תעודת זהות'), me.idNumber],
+        [tb('רישיון נהיגה'), me.license],
+        [tb('מספר רכב'), me.plate],
+        [tb('סוג ודגם'), me.makeModel],
+        [tb('חברת ביטוח'), me.insuranceCompany],
+        [tb('מספר פוליסה'), me.policy],
+        [tb('סוכן'), join([me.agentName, me.agentPhone], ' – ')]
       ]
     })
   }
@@ -109,36 +110,36 @@ export function reportSections(acc, me) {
 }
 
 export function reportText(acc, me) {
-  const out = ['דוח תאונה – נאסף באפליקציה "רגע אחרי"', '']
+  const out = [tb('דוח תאונה – נאסף באפליקציה "רגע אחרי"'), '']
   for (const s of reportSections(acc, me)) {
     out.push(`*${s.title}*`)
     for (const [label, value] of s.rows) out.push(`${label}: ${value}`)
     out.push('')
   }
-  out.push('הצילומים והמסמכים נמצאים בקובץ ה-PDF.')
+  out.push(tb('הצילומים והמסמכים נמצאים בקובץ ה-PDF.'))
   return out.join('\n')
 }
 
 // Details of "me" for the other driver or a family member.
 export function myDetailsText(me) {
   const rows = [
-    ['שם', me.name],
-    ['שם באנגלית', me.nameEn],
-    ['טלפון', me.phone],
-    ['תעודת זהות', me.idNumber],
-    ['רישיון נהיגה', me.license],
-    ['מספר רכב', me.plate],
-    ['רכב', join([me.makeModel, me.color])],
-    ['חברת ביטוח', me.insuranceCompany],
-    ['מספר פוליסה', me.policy],
-    ['סוכן ביטוח', join([me.agentName, me.agentPhone], ' – ')]
+    [tb('שם'), me.name],
+    [tb('שם באנגלית'), me.nameEn],
+    [tb('טלפון'), me.phone],
+    [tb('תעודת זהות'), me.idNumber],
+    [tb('רישיון נהיגה'), me.license],
+    [tb('מספר רכב'), me.plate],
+    [tb('רכב'), join([me.makeModel, me.color])],
+    [tb('חברת ביטוח'), me.insuranceCompany],
+    [tb('מספר פוליסה'), me.policy],
+    [tb('סוכן ביטוח'), join([me.agentName, me.agentPhone], ' – ')]
   ].filter(([, v]) => v)
-  return ['הפרטים שלי לצורך התאונה:', ...rows.map(([l, v]) => `${l}: ${v}`)].join('\n')
+  return [tb('הפרטים שלי לצורך התאונה:'), ...rows.map(([l, v]) => `${l}: ${v}`)].join('\n')
 }
 
 export function reportFileName(acc) {
   const day = (acc.when || '').slice(0, 10) || new Date().toISOString().slice(0, 10)
-  return `דוח-תאונה-${day}.pdf`
+  return t('דוח-תאונה-{0}.pdf', [day])
 }
 
 // ---------- sharing ----------
@@ -147,8 +148,8 @@ export function reportFileName(acc) {
 // (A mail link cannot attach files: the PDF with the photos is sent from the PDF button.)
 export function emailReport(acc, me) {
   const day = (acc.when || '').slice(0, 10).split('-').reverse().join('.')
-  const subject = `דוח תאונה${day ? ` – ${day}` : ''}`
-  const body = reportText(acc, me) + '\n\nאת הדוח המלא עם הצילומים (PDF) אפשר לשלוח מהכפתור "לשלוח דוח מסודר (PDF)".'
+  const subject = tb('דוח תאונה{0}', [day ? ` – ${day}` : ''])
+  const body = reportText(acc, me) + t('\n\nאת הדוח המלא עם הצילומים (PDF) אפשר לשלוח מהכפתור "לשלוח דוח מסודר (PDF)".')
   location.href = `mailto:${encodeURIComponent(me.email.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
@@ -206,7 +207,7 @@ const PAGE_H = 1123
 const PAD = 44
 
 const css = {
-  page: `width:${PAGE_W}px;height:${PAGE_H}px;padding:${PAD}px;box-sizing:border-box;background:#fff;color:#1a1a1a;direction:rtl;font-family:Arial,"Segoe UI",sans-serif;display:flex;flex-direction:column;`,
+  page: `width:${PAGE_W}px;height:${PAGE_H}px;padding:${PAD}px;box-sizing:border-box;background:#fff;color:#1a1a1a;direction:${isRtl ? 'rtl' : 'ltr'};font-family:Arial,"Segoe UI",sans-serif;display:flex;flex-direction:column;`,
   body: 'flex:1;overflow:hidden;display:flex;flex-direction:column;gap:14px;',
   footer: 'font-size:12px;color:#777;text-align:center;padding-top:8px;border-top:1px solid #ddd;margin-top:8px;',
   header: 'background:#1f4e79;color:#fff;border-radius:10px;padding:18px 22px;',
@@ -300,18 +301,18 @@ export async function buildPdf(acc, me, photos, onProgress = () => {}) {
     }
 
     const header = el('div', css.header)
-    header.appendChild(el('p', css.h1, 'דוח תאונת דרכים'))
+    header.appendChild(el('p', css.h1, tb('דוח תאונת דרכים')))
     header.appendChild(el('p', css.sub, `${formatDateTime(acc.when)}${acc.place ? ` · ${acc.place}` : ''}`))
     add(header)
     for (const s of reportSections(acc, me)) add(sectionBlock(s))
 
     const sorted = [...photos].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.id - b.id)
     if (sorted.length) {
-      add(el('p', 'margin:6px 0 0;font-size:20px;font-weight:700;color:#1f4e79;', `צילומים ומסמכים (${sorted.length})`))
+      add(el('p', 'margin:6px 0 0;font-size:20px;font-weight:700;color:#1f4e79;', tb('צילומים ומסמכים ({0})', [sorted.length])))
       const toItem = (p) => {
         const url = URL.createObjectURL(p.blob)
         urls.push(url)
-        return { url, label: KIND_LABELS[p.kind] || 'תמונה' }
+        return { url, label: KIND_LABELS[p.kind] || tb('תמונה') }
       }
       // Scanned documents: one per row, large enough to read. Photos: two per row.
       const docs = sorted.filter((p) => DOC_KINDS.includes(p.kind)).map(toItem)
@@ -321,7 +322,7 @@ export async function buildPdf(acc, me, photos, onProgress = () => {}) {
     }
 
     pages.forEach((page, n) => {
-      page.lastChild.textContent = `נוצר באפליקציה "רגע אחרי" · עמוד ${n + 1} מתוך ${pages.length}`
+      page.lastChild.textContent = tb('נוצר באפליקציה "רגע אחרי" · עמוד {0} מתוך {1}', [n + 1, pages.length])
     })
 
     const pdf = new jsPDF({ unit: 'px', format: [PAGE_W, PAGE_H], hotfixes: ['px_scaling'], compress: true })

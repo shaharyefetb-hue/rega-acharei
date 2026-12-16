@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { db } from './db.js'
 
 // Backup = one file with everything (accidents, my details, photos, recordings).
@@ -29,7 +30,7 @@ export async function exportBackup() {
 }
 
 export function backupFileName() {
-  return `גיבוי-רגע-אחרי-${new Date().toISOString().slice(0, 10)}.json`
+  return t('גיבוי-רגע-אחרי-{0}.json', [new Date().toISOString().slice(0, 10)])
 }
 
 // Adds the accidents from the file (never deletes anything on this phone).

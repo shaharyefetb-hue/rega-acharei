@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Camera, CircleCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { addPhoto, compressPhoto, deletePhoto, usePhotoUrls } from '../lib/photos.js'
@@ -47,7 +48,7 @@ export default function PhotoShot({ owner, kind, label, hint, icon: Icon = Camer
           {mine.map((p) => (
             <div className="thumb" key={p.id}>
               <img src={urls[p.id]} alt={label} />
-              <button type="button" className="thumb-remove" aria-label="למחוק את התמונה" onClick={() => deletePhoto(p.id)}>✕</button>
+              <button type="button" className="thumb-remove" aria-label={t('למחוק את התמונה')} onClick={() => deletePhoto(p.id)}>✕</button>
             </div>
           ))}
         </div>
@@ -55,7 +56,7 @@ export default function PhotoShot({ owner, kind, label, hint, icon: Icon = Camer
 
       {done && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} onClear={onClear && (() => onClear(kind))} />}
       <button type="button" className={done ? 'shot-button more' : 'shot-button'} onClick={take} disabled={busy}>
-        {busy ? 'שומרים...' : done ? '＋ לצלם עוד' : <><Camera className="inline-icon" aria-hidden="true" /> לצלם</>}
+        {busy ? t('שומרים...') : done ? t('＋ לצלם עוד') : <><Camera className="inline-icon" aria-hidden="true" /> {t('לצלם')}</>}
       </button>
     </div>
   )

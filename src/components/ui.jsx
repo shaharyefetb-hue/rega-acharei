@@ -1,5 +1,10 @@
+import { isRtl, t } from '../lib/i18n.js'
 import { useState } from 'react'
-import { ChevronLeft, CircleHelp } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CircleHelp } from 'lucide-react'
+
+const Chevron = isRtl ? ChevronLeft : ChevronRight
+const BACK = isRtl ? '→' : '←'
+const FWD = isRtl ? '←' : '→'
 
 // Shared building blocks. Everything is big, labelled with words,
 // and always in the same place, so the app is easy for everyone.
@@ -31,7 +36,7 @@ export function MenuButton({ icon, label, hint, onClick, variant = 'normal' }) {
         <span className="menu-label">{label}</span>
         {hint && <span className="menu-hint">{hint}</span>}
       </span>
-      {Icon && variant !== 'danger' && <ChevronLeft className="menu-chevron" aria-hidden="true" />}
+      {Icon && variant !== 'danger' && <Chevron className="menu-chevron" aria-hidden="true" />}
     </button>
   )
 }
@@ -42,7 +47,7 @@ export function HelpBox({ text }) {
   return (
     <div className="help">
       <button type="button" className="help-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <CircleHelp className="inline-icon" aria-hidden="true" /> {open ? 'סגירת ההסבר' : 'איך עושים את זה?'}
+        <CircleHelp className="inline-icon" aria-hidden="true" /> {open ? t('סגירת ההסבר') : t('איך עושים את זה?')}
       </button>
       {open && <p className="help-text">{text}</p>}
     </div>
@@ -51,8 +56,8 @@ export function HelpBox({ text }) {
 
 export function ProgressBar({ current, total }) {
   return (
-    <div className="progress" role="progressbar" aria-label="התקדמות" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current}>
-      <div className="progress-label">שלב {current} מתוך {total}</div>
+    <div className="progress" role="progressbar" aria-label={t('התקדמות')} aria-valuemin={1} aria-valuemax={total} aria-valuenow={current}>
+      <div className="progress-label">{t('שלב {0} מתוך {1}', [current, total])}</div>
       <div className="progress-track">
         <div className="progress-fill" style={{ width: `${(current / total) * 100}%` }} />
       </div>
@@ -60,18 +65,18 @@ export function ProgressBar({ current, total }) {
   )
 }
 
-// The bottom bar never moves: "Back" on the right, the big "Next" on the left.
-export function BottomBar({ onBack, onNext, nextLabel = 'הבא', nextVariant = 'primary' }) {
+// The bottom bar never moves: "Back" at the start (right in Hebrew), the big "Next" at the end.
+export function BottomBar({ onBack, onNext, nextLabel = t('הבא'), nextVariant = 'primary' }) {
   return (
     <nav className="bottom-bar">
       {onBack && (
         <button type="button" className="back-button" onClick={onBack}>
-          <span aria-hidden="true">→</span> חזור
+          <span aria-hidden="true">{BACK}</span> {t('חזור')}
         </button>
       )}
       {onNext && (
         <button type="button" className={`next-button ${nextVariant}`} onClick={onNext}>
-          {nextLabel} <span aria-hidden="true">←</span>
+          {nextLabel} <span aria-hidden="true">{FWD}</span>
         </button>
       )}
     </nav>
@@ -81,13 +86,13 @@ export function BottomBar({ onBack, onNext, nextLabel = 'הבא', nextVariant = 
 export function ComingSoon({ items }) {
   return (
     <section className="coming-soon">
-      <p className="coming-title">מה יהיה כאן:</p>
+      <p className="coming-title">{t('מה יהיה כאן:')}</p>
       <ul>
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <p className="coming-note">החלק הזה ייבנה בשלבים הבאים. בינתיים אפשר ללחוץ "הבא".</p>
+      <p className="coming-note">{t('החלק הזה ייבנה בשלבים הבאים. בינתיים אפשר ללחוץ "הבא".')}</p>
     </section>
   )
 }

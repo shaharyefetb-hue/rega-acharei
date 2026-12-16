@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { CirclePlay, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate, replaceRoute } from '../router.js'
@@ -25,13 +26,13 @@ export default function StartAccident() {
     })
   }, [])
 
-  if (!draft) return <Screen><p className="loading">רגע...</p></Screen>
+  if (!draft) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="להמשיך מאיפה שעצרנו?" explain={`יש תאונה שהתחלנו למלא ${formatDateTime(draft.createdAt)}.`} />
-      <MenuButton icon={CirclePlay} label="להמשיך את התאונה הזאת" onClick={() => replaceRoute(`/accident/${draft.id}/1`)} />
-      <MenuButton icon={Plus} label="זו תאונה חדשה" hint="להתחיל מההתחלה" onClick={startNew} />
+      <ScreenTitle title={t('להמשיך מאיפה שעצרנו?')} explain={t('יש תאונה שהתחלנו למלא {0}.', [formatDateTime(draft.createdAt)])} />
+      <MenuButton icon={CirclePlay} label={t('להמשיך את התאונה הזאת')} onClick={() => replaceRoute(`/accident/${draft.id}/1`)} />
+      <MenuButton icon={Plus} label={t('זו תאונה חדשה')} hint={t('להתחיל מההתחלה')} onClick={startNew} />
       <BottomBar onBack={() => navigate('/')} />
     </Screen>
   )

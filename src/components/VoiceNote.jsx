@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Mic } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { addPhoto, deletePhoto, usePhotos, usePhotoUrls } from '../lib/photos.js'
@@ -20,7 +21,7 @@ function pickMime() {
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-export default function VoiceNote({ owner, kind, label = 'להקליט בקול' }) {
+export default function VoiceNote({ owner, kind, label = t('להקליט בקול') }) {
   const all = usePhotos(owner)
   const recordings = all.filter((r) => r.kind === kind)
   const urls = usePhotoUrls(recordings)
@@ -80,25 +81,25 @@ export default function VoiceNote({ owner, kind, label = 'להקליט בקול'
     <div className="voice-note">
       {recordings.map((r, n) => (
         <div className="voice-item" key={r.id}>
-          <span className="voice-label"><Mic className="inline-icon" aria-hidden="true" /> הקלטה {n + 1}</span>
+          <span className="voice-label"><Mic className="inline-icon" aria-hidden="true" /> {t('הקלטה {0}', [n + 1])}</span>
           <audio controls preload="metadata" src={urls[r.id]} />
-          <button type="button" className="text-button danger" onClick={() => deletePhoto(r.id)}>למחוק</button>
+          <button type="button" className="text-button danger" onClick={() => deletePhoto(r.id)}>{t('למחוק')}</button>
         </div>
       ))}
 
       {state === 'recording' ? (
         <button type="button" className="big-action recording" onClick={() => stop()}>
-          <span className="rec-dot" aria-hidden="true" /> מקליטים... {clock(seconds)}. ללחוץ כדי לסיים
+          <span className="rec-dot" aria-hidden="true" /> {t('מקליטים... {0}. ללחוץ כדי לסיים', [clock(seconds)])}
         </button>
       ) : (
         <button type="button" className="big-action secondary" onClick={start}>
-          <Mic className="inline-icon" aria-hidden="true" /> {recordings.length ? 'להקליט עוד' : label}
+          <Mic className="inline-icon" aria-hidden="true" /> {recordings.length ? t('להקליט עוד') : label}
         </button>
       )}
       {state === 'denied' && (
-        <p className="field-warning">הטלפון לא נתן גישה למיקרופון. אפשר לאשר בהגדרות הטלפון, או פשוט לכתוב.</p>
+        <p className="field-warning">{t('הטלפון לא נתן גישה למיקרופון. אפשר לאשר בהגדרות הטלפון, או פשוט לכתוב.')}</p>
       )}
-      {state === 'unsupported' && <p className="field-warning">בטלפון הזה אי אפשר להקליט מהאפליקציה. אפשר לכתוב.</p>}
+      {state === 'unsupported' && <p className="field-warning">{t('בטלפון הזה אי אפשר להקליט מהאפליקציה. אפשר לכתוב.')}</p>}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { IdCard, Phone, Siren } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate, replaceRoute } from '../router.js'
@@ -6,6 +7,7 @@ import { TextField } from '../components/fields.jsx'
 import { getProfile, saveProfile } from '../lib/db.js'
 import { ensureDeviceId } from '../lib/device.js'
 import { TourCards } from './Tour.jsx'
+import LanguageSwitch from '../components/LanguageSwitch.jsx'
 
 export const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v || '').trim())
 
@@ -41,11 +43,11 @@ export default function Welcome() {
     window.scrollTo(0, 0)
   }
 
-  if (!p) return <Screen><p className="loading">רגע...</p></Screen>
+  if (!p) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
 
   const urgent = (
     <button type="button" className="urgent-skip" onClick={() => replaceRoute('/accident/start')}>
-      <Siren className="inline-icon" aria-hidden="true" /> קרתה תאונה עכשיו? להתחיל מיד
+      <Siren className="inline-icon" aria-hidden="true" /> {t('קרתה תאונה עכשיו? להתחיל מיד')}
     </button>
   )
 
@@ -53,8 +55,8 @@ export default function Welcome() {
     const toForm = () => { setPart(2); window.scrollTo(0, 0) }
     return (
       <TourCards
-        top={<>{urgent}<p className="tour-welcome">ברוכים הבאים ל"רגע אחרי". דקה אחת, ומכירים הכול</p></>}
-        finalLabel="להמשיך"
+        top={<><div className="welcome-lang"><LanguageSwitch compact /></div>{urgent}<p className="tour-welcome">{t('ברוכים הבאים ל"רגע אחרי". דקה אחת, ומכירים הכול')}</p></>}
+        finalLabel={t('להמשיך')}
         onDone={toForm}
         onSkip={toForm}
       />
@@ -66,33 +68,33 @@ export default function Welcome() {
     return (
       <Screen withBottomBar>
         {urgent}
-        <ScreenTitle title="לאן לשלוח את הדוח?" explain="בסוף כל תאונה אפשר לשלוח לכאן את הדוח המסודר, בלחיצה אחת." />
+        <ScreenTitle title={t('לאן לשלוח את הדוח?')} explain={t('בסוף כל תאונה אפשר לשלוח לכאן את הדוח המסודר, בלחיצה אחת.')} />
         <section className="form">
           <TextField
-            label="המייל שלי"
+            label={t('המייל שלי')}
             type="email"
             inputMode="email"
             dir="ltr"
             value={p.email || ''}
             onChange={update('email')}
             placeholder="name@gmail.com"
-            warning={emailBad ? 'צריך כתובת מייל מלאה, למשל name@gmail.com' : ''}
+            warning={emailBad ? t('צריך כתובת מייל מלאה, למשל name@gmail.com') : ''}
           />
-          <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> איש קשר לחירום (אפשר גם אחר כך)</p>
-          <p className="field-hint">בדרך כלל אבא, אמא או בן/בת. יופיע כפתור גדול להתקשר אליו.</p>
-          <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
-          <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
+          <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> {t('איש קשר לחירום (אפשר גם אחר כך)')}</p>
+          <p className="field-hint">{t('בדרך כלל אבא, אמא או בן/בת. יופיע כפתור גדול להתקשר אליו.')}</p>
+          <TextField label={t('שם')} value={p.familyName || ''} onChange={update('familyName')} placeholder={t('לדוגמה: אבא')} />
+          <TextField label={t('טלפון')} type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder={t('לדוגמה: 050-1234567')} />
         </section>
-        <BottomBar onBack={() => { setPart(1); window.scrollTo(0, 0) }} onNext={finish} nextLabel="סיום" nextVariant="success" />
+        <BottomBar onBack={() => { setPart(1); window.scrollTo(0, 0) }} onNext={finish} nextLabel={t('סיום')} nextVariant="success" />
       </Screen>
     )
   }
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="מעולה! הכול מוכן." explain="עוד דבר אחד קצר, מתי שנוח. ככה ביום של תאונה הכול מוכן." />
-      <MenuButton icon={IdCard} label="למלא את הפרטים שלי" hint="מצלמים רישיון וביטוח, 3 דקות" onClick={() => replaceRoute('/my-details')} />
-      <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" />
+      <ScreenTitle title={t('מעולה! הכול מוכן.')} explain={t('עוד דבר אחד קצר, מתי שנוח. ככה ביום של תאונה הכול מוכן.')} />
+      <MenuButton icon={IdCard} label={t('למלא את הפרטים שלי')} hint={t('מצלמים רישיון וביטוח, 3 דקות')} onClick={() => replaceRoute('/my-details')} />
+      <BottomBar onNext={() => navigate('/')} nextLabel={t('לדף הבית')} />
     </Screen>
   )
 }

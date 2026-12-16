@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { parseCarLicence, parseDrivingLicence, parseIdCard, parseInsurance, parsePlatePhoto } from './parse.js'
 
 // Fills empty fields from a scanned document. Never overwrites something already
@@ -5,19 +6,19 @@ import { parseCarLicence, parseDrivingLicence, parseIdCard, parseInsurance, pars
 // "filled from the scan – worth checking".
 
 export const FIELD_LABELS = {
-  'driver.name': 'שם בעברית',
-  'driver.nameEn': 'שם באנגלית',
-  'driver.idNumber': 'תעודת זהות',
-  'driver.license': 'מספר רישיון',
-  'driver.address': 'כתובת',
-  'car.plate': 'מספר הרכב',
-  'car.make': 'סוג הרכב',
-  'car.model': 'דגם',
-  'car.color': 'צבע',
-  'car.ownerName': 'שם בעל הרכב',
-  'car.ownerId': 'ת"ז בעל הרכב',
-  'insurance.company': 'חברת הביטוח',
-  'insurance.policy': 'מספר הפוליסה'
+  'driver.name': t('שם בעברית'),
+  'driver.nameEn': t('שם באנגלית'),
+  'driver.idNumber': t('תעודת זהות'),
+  'driver.license': t('מספר רישיון'),
+  'driver.address': t('כתובת'),
+  'car.plate': t('מספר הרכב'),
+  'car.make': t('סוג הרכב'),
+  'car.model': t('דגם'),
+  'car.color': t('צבע'),
+  'car.ownerName': t('שם בעל הרכב'),
+  'car.ownerId': t('ת"ז בעל הרכב'),
+  'insurance.company': t('חברת הביטוח'),
+  'insurance.policy': t('מספר הפוליסה')
 }
 
 export function parserFor(kind) {
@@ -105,9 +106,9 @@ export function autofillAccident(acc, kind, text, { overwrite = false, clear = f
 }
 
 const PROFILE_LABELS = {
-  name: 'שם בעברית', nameEn: 'שם באנגלית', idNumber: 'תעודת זהות', license: 'מספר רישיון',
-  plate: 'מספר הרכב', makeModel: 'סוג ודגם', color: 'צבע',
-  insuranceCompany: 'חברת הביטוח', policy: 'מספר הפוליסה'
+  name: t('שם בעברית'), nameEn: t('שם באנגלית'), idNumber: t('תעודת זהות'), license: t('מספר רישיון'),
+  plate: t('מספר הרכב'), makeModel: t('סוג ודגם'), color: t('צבע'),
+  insuranceCompany: t('חברת הביטוח'), policy: t('מספר הפוליסה')
 }
 
 // Same idea for "My details".

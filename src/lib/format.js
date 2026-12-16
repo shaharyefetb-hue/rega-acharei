@@ -1,3 +1,4 @@
+import { info, t } from './i18n.js'
 // Israeli ID check digit. Used only for a gentle "worth checking again" hint – never blocks.
 export function isValidIsraeliId(value) {
   const digits = String(value).replace(/\D/g, '')
@@ -16,12 +17,12 @@ export function formatDateTime(value) {
   if (!value) return ''
   const d = typeof value === 'number' ? new Date(value) : new Date(value)
   if (Number.isNaN(d.getTime())) return ''
-  const date = d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' })
-  const time = d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
-  return `${date} בשעה ${time}`
+  const date = d.toLocaleDateString(info.locale, { day: 'numeric', month: 'numeric', year: 'numeric' })
+  const time = d.toLocaleTimeString(info.locale, { hour: '2-digit', minute: '2-digit' })
+  return t('{0} בשעה {1}', [date, time])
 }
 
 export const INSURANCE_COMPANIES = [
-  'הראל', 'מגדל', 'כלל', 'הפניקס', 'מנורה מבטחים', 'איילון', 'ביטוח ישיר',
-  'AIG', 'ליברה', 'הכשרה', 'שומרה', '9 מיליון', 'ווישור'
+  t('הראל'), t('מגדל'), t('כלל'), t('הפניקס'), t('מנורה מבטחים'), t('איילון'), t('ביטוח ישיר'),
+  'AIG', t('ליברה'), t('הכשרה'), t('שומרה'), t('9 מיליון'), t('ווישור')
 ]

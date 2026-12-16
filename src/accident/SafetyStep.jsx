@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { CircleCheck, Phone } from 'lucide-react'
 import { TriangleAlert } from 'lucide-react'
 import { CallContact, useProfile } from '../components/EmergencyContact.jsx'
@@ -11,40 +12,40 @@ function SafePlace({ onConfirm, profile }) {
     <section className="safety">
       <div className="safety-alert">
         <p className="safety-alert-title">
-          <TriangleAlert className="inline-icon" aria-hidden="true" /> עוצרים במקום בטוח
+          <TriangleAlert className="inline-icon" aria-hidden="true" /> {t('עוצרים במקום בטוח')}
         </p>
-        <p>לא עומדים על הכביש. רק אחרי זה עונים על שאלות ומצלמים.</p>
+        <p>{t('לא עומדים על הכביש. רק אחרי זה עונים על שאלות ומצלמים.')}</p>
       </div>
 
       <div className="checklist">
-        <p className="checklist-title">בכל כביש</p>
+        <p className="checklist-title">{t('בכל כביש')}</p>
         <ul>
-          <li>להדליק אורות מצוקה (המשולש האדום ברכב)</li>
-          <li>אם אין פצועים והרכב נוסע: לצלם איפה הרכבים עומדים, ואז להזיז אותם מהנתיב</li>
-          <li>לא לעמוד בין הרכבים או מאחוריהם</li>
+          <li>{t('להדליק אורות מצוקה (המשולש האדום ברכב)')}</li>
+          <li>{t('אם אין פצועים והרכב נוסע: לצלם איפה הרכבים עומדים, ואז להזיז אותם מהנתיב')}</li>
+          <li>{t('לא לעמוד בין הרכבים או מאחוריהם')}</li>
         </ul>
       </div>
 
       <div className="checklist highway">
         <p className="checklist-title">
-          בכביש מהיר או בין עירוני
+          {t('בכביש מהיר או בין עירוני')}
         </p>
         <ul>
-          <li>ללבוש אפוד זוהר לפני שיוצאים מהרכב</li>
-          <li>לצאת מהדלת שבצד השוליים</li>
-          <li>לעמוד מחוץ לכביש, מאחורי המעקה אם יש</li>
-          <li>להציב משולש אזהרה הרחק מאחורי הרכב</li>
-          <li>אם אי אפשר לצאת בבטחה: להישאר ברכב, עם חגורה, ולחייג 100</li>
+          <li>{t('ללבוש אפוד זוהר לפני שיוצאים מהרכב')}</li>
+          <li>{t('לצאת מהדלת שבצד השוליים')}</li>
+          <li>{t('לעמוד מחוץ לכביש, מאחורי המעקה אם יש')}</li>
+          <li>{t('להציב משולש אזהרה הרחק מאחורי הרכב')}</li>
+          <li>{t('אם אי אפשר לצאת בבטחה: להישאר ברכב, עם חגורה, ולחייג 100')}</li>
         </ul>
       </div>
 
       <a className="call-button police small" href="tel:100">
-        <Phone className="inline-icon" aria-hidden="true" /> משטרה 100
+        <Phone className="inline-icon" aria-hidden="true" /> {t('משטרה 100')}
       </a>
       <CallContact profile={profile} small />
 
       <button type="button" className="big-action success" onClick={onConfirm}>
-        <CircleCheck className="inline-icon" aria-hidden="true" /> אנחנו במקום בטוח, להמשיך
+        <CircleCheck className="inline-icon" aria-hidden="true" /> {t('אנחנו במקום בטוח, להמשיך')}
       </button>
     </section>
   )
@@ -53,7 +54,7 @@ function SafePlace({ onConfirm, profile }) {
 function Injured({ answer, onAnswer, profile }) {
   return (
     <section className="safety">
-      <p className="question">האם מישהו נפגע?</p>
+      <p className="question">{t('האם מישהו נפגע?')}</p>
       <div className="yes-no">
         <button
           type="button"
@@ -61,7 +62,7 @@ function Injured({ answer, onAnswer, profile }) {
           onClick={() => onAnswer('yes')}
           aria-pressed={answer === 'yes'}
         >
-          כן
+          {t('כן')}
         </button>
         <button
           type="button"
@@ -69,30 +70,30 @@ function Injured({ answer, onAnswer, profile }) {
           onClick={() => onAnswer('no')}
           aria-pressed={answer === 'no'}
         >
-          לא
+          {t('לא')}
         </button>
       </div>
 
       {answer === 'yes' && (
         <div className="emergency">
-          <p className="emergency-title">לחייג עכשיו:</p>
+          <p className="emergency-title">{t('לחייג עכשיו:')}</p>
           <a className="call-button mda" href="tel:101">
-            <Phone className="inline-icon" aria-hidden="true" /> מד"א 101
+            <Phone className="inline-icon" aria-hidden="true" /> {t('מד"א 101')}
           </a>
           <a className="call-button police" href="tel:100">
-            <Phone className="inline-icon" aria-hidden="true" /> משטרה 100
+            <Phone className="inline-icon" aria-hidden="true" /> {t('משטרה 100')}
           </a>
           <a className="call-button fire" href="tel:102">
-            <Phone className="inline-icon" aria-hidden="true" /> כבאות 102
+            <Phone className="inline-icon" aria-hidden="true" /> {t('כבאות 102')}
           </a>
           <CallContact profile={profile} small />
-          <p className="warning">כשיש פצועים: לא להזיז את הרכבים ולחכות למשטרה.</p>
+          <p className="warning">{t('כשיש פצועים: לא להזיז את הרכבים ולחכות למשטרה.')}</p>
         </div>
       )}
 
       {answer === 'no' && (
         <p className="summary-ok">
-          איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.
+          {t('איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.')}
         </p>
       )}
       {answer === 'no' && <CallContact profile={profile} small />}

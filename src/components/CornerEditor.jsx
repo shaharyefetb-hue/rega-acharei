@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { useEffect, useRef, useState } from 'react'
 
 // Shows the photo with 4 big round handles that can be dragged
@@ -41,7 +42,7 @@ export default function CornerEditor({ imageUrl, width, height, corners, onChang
 
   return (
     <div className="corner-editor" ref={boxRef} style={{ aspectRatio: `${width} / ${height}` }}>
-      <img src={imageUrl} alt="התמונה שצולמה" draggable={false} />
+      <img src={imageUrl} alt={t('התמונה שצולמה')} draggable={false} />
       <svg className="corner-lines" width="100%" height="100%">
         <polygon points={points} />
       </svg>
@@ -50,7 +51,7 @@ export default function CornerEditor({ imageUrl, width, height, corners, onChang
           key={i}
           type="button"
           className="corner-handle"
-          aria-label={`פינה ${i + 1}`}
+          aria-label={t('פינה {0}', [i + 1])}
           style={{ left: c.x * scale, top: c.y * scale }}
           onPointerDown={onDown(i)}
           onPointerMove={onMove}

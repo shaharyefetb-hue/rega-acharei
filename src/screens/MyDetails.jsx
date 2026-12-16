@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Eye, MessageCircle, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../router.js'
@@ -12,10 +13,10 @@ import { autofillProfile } from '../lib/autofill.js'
 import { myDetailsText, shareText } from '../lib/report.js'
 
 const MY_DOCS = [
-  ['myLicenseFront', 'הרישיון שלי, צד קדמי'],
-  ['myLicenseBack', 'הרישיון שלי, צד אחורי'],
-  ['myCarLicense', 'רישיון הרכב שלי'],
-  ['myInsurance', 'תעודת הביטוח שלי']
+  ['myLicenseFront', t('הרישיון שלי, צד קדמי')],
+  ['myLicenseBack', t('הרישיון שלי, צד אחורי')],
+  ['myCarLicense', t('רישיון הרכב שלי')],
+  ['myInsurance', t('תעודת הביטוח שלי')]
 ]
 
 function useProfile() {
@@ -43,62 +44,62 @@ function useProfile() {
 
 // The fields shown to the other driver, in order.
 const SHOW_FIELDS = [
-  ['name', 'שם'],
-  ['nameEn', 'שם באנגלית'],
-  ['phone', 'טלפון'],
-  ['idNumber', 'תעודת זהות'],
-  ['license', 'רישיון נהיגה'],
-  ['plate', 'מספר הרכב'],
-  ['makeModel', 'הרכב'],
-  ['color', 'צבע'],
-  ['insuranceCompany', 'חברת ביטוח'],
-  ['policy', 'מספר פוליסה'],
-  ['agentName', 'סוכן ביטוח'],
-  ['agentPhone', 'טלפון הסוכן']
+  ['name', t('שם')],
+  ['nameEn', t('שם באנגלית')],
+  ['phone', t('טלפון')],
+  ['idNumber', t('תעודת זהות')],
+  ['license', t('רישיון נהיגה')],
+  ['plate', t('מספר הרכב')],
+  ['makeModel', t('הרכב')],
+  ['color', t('צבע')],
+  ['insuranceCompany', t('חברת ביטוח')],
+  ['policy', t('מספר פוליסה')],
+  ['agentName', t('סוכן ביטוח')],
+  ['agentPhone', t('טלפון הסוכן')]
 ]
 
 export function MyDetails() {
   const [p, update, merge, getP] = useProfile()
   const photos = usePhotos(MY_OWNER)
   const { ocr, onScan, onReplace, onClear } = useScanReader({ get: getP, apply: merge, autofill: autofillProfile })
-  if (!p) return <Screen><p className="loading">רגע...</p></Screen>
+  if (!p) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
 
-  const idWarning = p.idNumber && !isValidIsraeliId(p.idNumber) ? 'כדאי לבדוק שוב את המספר' : null
+  const idWarning = p.idNumber && !isValidIsraeliId(p.idNumber) ? t('כדאי לבדוק שוב את המספר') : null
   const auto = (field) => !!p.autoFilled?.[field]
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="הפרטים שלי" explain="ממלאים פעם אחת, בזמן רגוע. ביום של תאונה רק מראים לנהג השני." />
-      <HelpBox text='הכי קל לצלם את המסמכים, והפרטים יתמלאו לבד. אפשר גם לבקש מבן משפחה למלא את המסך הזה.' />
+      <ScreenTitle title={t('הפרטים שלי')} explain={t('ממלאים פעם אחת, בזמן רגוע. ביום של תאונה רק מראים לנהג השני.')} />
+      <HelpBox text={t('הכי קל לצלם את המסמכים, והפרטים יתמלאו לבד. אפשר גם לבקש מבן משפחה למלא את המסך הזה.')} />
 
-      <MenuButton icon={Eye} label="להראות לנהג השני" hint="מסך גדול וברור עם הפרטים" onClick={() => navigate('/my-details/show')} />
+      <MenuButton icon={Eye} label={t('להראות לנהג השני')} hint={t('מסך גדול וברור עם הפרטים')} onClick={() => navigate('/my-details/show')} />
 
       <section className="form">
-        <p className="sub-form-title">1. מצלמים את המסמכים, והפרטים יתמלאו לבד</p>
+        <p className="sub-form-title">{t('1. מצלמים את המסמכים, והפרטים יתמלאו לבד')}</p>
         {MY_DOCS.map(([kind, label]) => (
           <DocScanner key={kind} owner={MY_OWNER} kind={kind} label={label} photos={photos} onSaved={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr[kind]} />
         ))}
 
-        <p className="sub-form-title">2. בודקים ומשלימים</p>
-        <TextField label="שם מלא בעברית" value={p.name} onChange={update('name')} auto={auto('name')} />
-        <TextField label="שם מלא באנגלית" dir="ltr" value={p.nameEn || ''} onChange={update('nameEn')} auto={auto('nameEn')} />
-        <TextField label="טלפון" type="tel" inputMode="tel" value={p.phone} onChange={update('phone')} />
-        <TextField label="מספר תעודת זהות" inputMode="numeric" value={p.idNumber} onChange={update('idNumber')} warning={idWarning} auto={auto('idNumber')} />
-        <TextField label="מספר רישיון נהיגה" inputMode="numeric" value={p.license} onChange={update('license')} auto={auto('license')} />
+        <p className="sub-form-title">{t('2. בודקים ומשלימים')}</p>
+        <TextField label={t('שם מלא בעברית')} value={p.name} onChange={update('name')} auto={auto('name')} />
+        <TextField label={t('שם מלא באנגלית')} dir="ltr" value={p.nameEn || ''} onChange={update('nameEn')} auto={auto('nameEn')} />
+        <TextField label={t('טלפון')} type="tel" inputMode="tel" value={p.phone} onChange={update('phone')} />
+        <TextField label={t('מספר תעודת זהות')} inputMode="numeric" value={p.idNumber} onChange={update('idNumber')} warning={idWarning} auto={auto('idNumber')} />
+        <TextField label={t('מספר רישיון נהיגה')} inputMode="numeric" value={p.license} onChange={update('license')} auto={auto('license')} />
 
-        <p className="sub-form-title">הרכב שלי</p>
-        <TextField label="מספר הרכב" inputMode="numeric" value={p.plate} onChange={update('plate')} auto={auto('plate')} />
-        <TextField label="סוג ודגם" value={p.makeModel} onChange={update('makeModel')} placeholder="לדוגמה: מאזדה 3" auto={auto('makeModel')} />
-        <TextField label="צבע" value={p.color} onChange={update('color')} auto={auto('color')} />
+        <p className="sub-form-title">{t('הרכב שלי')}</p>
+        <TextField label={t('מספר הרכב')} inputMode="numeric" value={p.plate} onChange={update('plate')} auto={auto('plate')} />
+        <TextField label={t('סוג ודגם')} value={p.makeModel} onChange={update('makeModel')} placeholder={t('לדוגמה: מאזדה 3')} auto={auto('makeModel')} />
+        <TextField label={t('צבע')} value={p.color} onChange={update('color')} auto={auto('color')} />
 
-        <p className="sub-form-title">הביטוח שלי</p>
-        <TextField label="חברת הביטוח" value={p.insuranceCompany} onChange={update('insuranceCompany')} list="my-insurance-companies" auto={auto('insuranceCompany')} />
+        <p className="sub-form-title">{t('הביטוח שלי')}</p>
+        <TextField label={t('חברת הביטוח')} value={p.insuranceCompany} onChange={update('insuranceCompany')} list="my-insurance-companies" auto={auto('insuranceCompany')} />
         <datalist id="my-insurance-companies">
           {INSURANCE_COMPANIES.map((c) => <option key={c} value={c} />)}
         </datalist>
-        <TextField label="מספר הפוליסה" inputMode="numeric" value={p.policy} onChange={update('policy')} auto={auto('policy')} />
-        <TextField label="שם הסוכן" value={p.agentName} onChange={update('agentName')} />
-        <TextField label="טלפון של הסוכן" type="tel" inputMode="tel" value={p.agentPhone} onChange={update('agentPhone')} />
+        <TextField label={t('מספר הפוליסה')} inputMode="numeric" value={p.policy} onChange={update('policy')} auto={auto('policy')} />
+        <TextField label={t('שם הסוכן')} value={p.agentName} onChange={update('agentName')} />
+        <TextField label={t('טלפון של הסוכן')} type="tel" inputMode="tel" value={p.agentPhone} onChange={update('agentPhone')} />
       </section>
 
       <SavedNote />
@@ -124,14 +125,14 @@ function MyScans({ photos }) {
 export function ShowMyDetails() {
   const [p] = useProfile()
   const photos = usePhotos(MY_OWNER)
-  if (!p) return <Screen><p className="loading">רגע...</p></Screen>
+  if (!p) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
   const filled = SHOW_FIELDS.filter(([key]) => p[key])
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="הפרטים שלי" explain="אפשר לצלם את המסך הזה." />
+      <ScreenTitle title={t('הפרטים שלי')} explain={t('אפשר לצלם את המסך הזה.')} />
       {filled.length === 0 ? (
-        <p className="empty-note">עוד לא מילאנו את הפרטים. ללחוץ "חזור" כדי למלא.</p>
+        <p className="empty-note">{t('עוד לא מילאנו את הפרטים. ללחוץ "חזור" כדי למלא.')}</p>
       ) : (
         <div className="show-card">
           {filled.map(([key, label]) => (
@@ -145,12 +146,12 @@ export function ShowMyDetails() {
       {filled.length > 0 && (
         <div className="share-box">
           <button type="button" className="big-action" onClick={() => shareText(myDetailsText(p))}>
-            <MessageCircle className="inline-icon" aria-hidden="true" /> לשלוח את הפרטים שלי לנהג השני
+            <MessageCircle className="inline-icon" aria-hidden="true" /> {t('לשלוח את הפרטים שלי לנהג השני')}
           </button>
-          <p className="field-hint">נפתח וואטסאפ. בוחרים את הנהג השני (או מקלידים את המספר שלו).</p>
+          <p className="field-hint">{t('נפתח וואטסאפ. בוחרים את הנהג השני (או מקלידים את המספר שלו).')}</p>
           {p.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => shareText(myDetailsText(p), p.familyPhone)}>
-              <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{p.familyName || 'איש הקשר'}
+              <Users className="inline-icon" aria-hidden="true" /> {t('לשלוח ל{0}', [p.familyName || t('איש הקשר')])}
             </button>
           )}
         </div>

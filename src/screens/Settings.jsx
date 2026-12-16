@@ -1,4 +1,6 @@
-import { Download, HardDrive, Lock, Mail, MessageCircle, Phone, Share2, Smartphone, Upload, Users } from 'lucide-react'
+import { lang, t } from '../lib/i18n.js'
+import LanguageSwitch from '../components/LanguageSwitch.jsx'
+import { Download, HardDrive, Lock, Mail, MessageCircle, Phone, Share2, Smartphone, Upload, Users, Languages } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -12,8 +14,8 @@ import { APP_VERSION } from '../lib/update.js'
 // The address the app is installed from (the same page the user is on, without the screen part).
 const appLink = () => location.href.split('#')[0].split('?')[0]
 const inviteText = () =>
-  'מצאתי אפליקציה שעוזרת לאסוף את כל הפרטים אחרי תאונת דרכים, צעד אחרי צעד. היא בחינם, והמידע נשאר רק בטלפון.\n' +
-  'לפתוח את הקישור ואז "הוספה למסך הבית":\n' +
+  t('מצאתי אפליקציה שעוזרת לאסוף את כל הפרטים אחרי תאונת דרכים, צעד אחרי צעד. היא בחינם, והמידע נשאר רק בטלפון.\n') +
+  t('לפתוח את הקישור ואז "הוספה למסך הבית":\n') +
   appLink()
 
 export default function Settings() {
@@ -41,10 +43,10 @@ export default function Settings() {
     setBusy(true)
     setBackupMsg(null)
     try {
-      const how = await shareFile(await exportBackup(), backupFileName(), 'גיבוי רגע אחרי')
-      if (how !== 'cancelled') setBackupMsg({ ok: true, text: 'הגיבוי מוכן. כדאי לשמור אותו במקום בטוח (למשל לשלוח לעצמי במייל).' })
+      const how = await shareFile(await exportBackup(), backupFileName(), t('גיבוי רגע אחרי'))
+      if (how !== 'cancelled') setBackupMsg({ ok: true, text: t('הגיבוי מוכן. כדאי לשמור אותו במקום בטוח (למשל לשלוח לעצמי במייל).') })
     } catch {
-      setBackupMsg({ ok: false, text: 'משהו השתבש בהכנת הגיבוי. אפשר לנסות שוב.' })
+      setBackupMsg({ ok: false, text: t('משהו השתבש בהכנת הגיבוי. אפשר לנסות שוב.') })
     } finally {
       setBusy(false)
     }
@@ -58,90 +60,95 @@ export default function Settings() {
     setBackupMsg(null)
     try {
       const { accidents } = await importBackup(file)
-      const what = accidents === 1 ? 'נוספה תאונה אחת' : accidents === 0 ? 'לא היו תאונות בגיבוי' : `נוספו ${accidents} תאונות`
-      setBackupMsg({ ok: true, text: `השחזור הצליח: ${what}, והפרטים שלי הושלמו.` })
+      const what = accidents === 1 ? t('נוספה תאונה אחת') : accidents === 0 ? t('לא היו תאונות בגיבוי') : t('נוספו {0} תאונות', [accidents])
+      setBackupMsg({ ok: true, text: t('השחזור הצליח: {0}, והפרטים שלי הושלמו.', [what]) })
       getProfile().then((x) => {
         ref.current = x
         setP(x)
       })
     } catch {
-      setBackupMsg({ ok: false, text: 'הקובץ הזה לא נראה כמו גיבוי של "רגע אחרי".' })
+      setBackupMsg({ ok: false, text: t('הקובץ הזה לא נראה כמו גיבוי של "רגע אחרי".') })
     } finally {
       setBusy(false)
     }
   }
 
-  if (!p) return <Screen><p className="loading">רגע...</p></Screen>
+  if (!p) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="הגדרות" explain="דברים שמסדרים פעם אחת, בזמן רגוע." />
+      <ScreenTitle title={t('הגדרות')} explain={t('דברים שמסדרים פעם אחת, בזמן רגוע.')} />
 
       <section className="form">
-        <p className="sub-form-title"><Mail className="inline-icon" aria-hidden="true" /> המייל שלי</p>
-        <p className="field-hint">לכאן שולחים את דוח התאונה בלחיצה אחת.</p>
-        <TextField label="מייל" type="email" inputMode="email" dir="ltr" value={p.email || ''} onChange={update('email')} placeholder="name@gmail.com" />
+        <p className="sub-form-title"><Languages className="inline-icon" aria-hidden="true" /> {t('שפה')}{lang === 'he' ? ' · Language' : ' · שפה'}</p>
+        <LanguageSwitch />
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> איש קשר לחירום</p>
-        <p className="field-hint">בדרך כלל אבא, אמא או בן/בת. בדף הבית ובמסך הבטיחות יופיע כפתור גדול להתקשר אליו, ובכל שלב אפשר לשלוח לו בוואטסאפ את מה שנאסף.</p>
-        <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
-        <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
+        <p className="sub-form-title"><Mail className="inline-icon" aria-hidden="true" /> {t('המייל שלי')}</p>
+        <p className="field-hint">{t('לכאן שולחים את דוח התאונה בלחיצה אחת.')}</p>
+        <TextField label={t('מייל')} type="email" inputMode="email" dir="ltr" value={p.email || ''} onChange={update('email')} placeholder="name@gmail.com" />
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><Share2 className="inline-icon" aria-hidden="true" /> לשלוח את האפליקציה למישהו</p>
-        <p className="field-hint">הודעה עם קישור והסבר קצר איך מתקינים.</p>
+        <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> {t('איש קשר לחירום')}</p>
+        <p className="field-hint">{t('בדרך כלל אבא, אמא או בן/בת. בדף הבית ובמסך הבטיחות יופיע כפתור גדול להתקשר אליו, ובכל שלב אפשר לשלוח לו בוואטסאפ את מה שנאסף.')}</p>
+        <TextField label={t('שם')} value={p.familyName || ''} onChange={update('familyName')} placeholder={t('לדוגמה: אבא')} />
+        <TextField label={t('טלפון')} type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder={t('לדוגמה: 050-1234567')} />
+      </section>
+
+      <section className="form">
+        <p className="sub-form-title"><Share2 className="inline-icon" aria-hidden="true" /> {t('לשלוח את האפליקציה למישהו')}</p>
+        <p className="field-hint">{t('הודעה עם קישור והסבר קצר איך מתקינים.')}</p>
         <button type="button" className="big-action secondary" onClick={() => shareText(inviteText())}>
-          <Share2 className="inline-icon" aria-hidden="true" /> לשלוח את האפליקציה
+          <Share2 className="inline-icon" aria-hidden="true" /> {t('לשלוח את האפליקציה')}
         </button>
         {p.familyPhone && (
           <button type="button" className="big-action secondary" onClick={() => shareText(inviteText(), p.familyPhone)}>
-            <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{p.familyName || 'איש הקשר'} בוואטסאפ
+            <Users className="inline-icon" aria-hidden="true" /> {t('לשלוח ל{0} בוואטסאפ', [p.familyName || t('איש הקשר')])}
           </button>
         )}
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><Smartphone className="inline-icon" aria-hidden="true" /> התקנה במסך הבית</p>
-        <p className="field-hint">ככה האפליקציה נפתחת בלחיצה ועובדת גם בלי אינטרנט.</p>
+        <p className="sub-form-title"><Smartphone className="inline-icon" aria-hidden="true" /> {t('התקנה במסך הבית')}</p>
+        <p className="field-hint">{t('ככה האפליקציה נפתחת בלחיצה ועובדת גם בלי אינטרנט.')}</p>
         <InstallGuide />
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><HardDrive className="inline-icon" aria-hidden="true" /> גיבוי</p>
-        <p className="field-hint">קובץ אחד עם כל התאונות, הפרטים והתמונות, למקרה שמחליפים טלפון.</p>
+        <p className="sub-form-title"><HardDrive className="inline-icon" aria-hidden="true" /> {t('גיבוי')}</p>
+        <p className="field-hint">{t('קובץ אחד עם כל התאונות, הפרטים והתמונות, למקרה שמחליפים טלפון.')}</p>
         <button type="button" className="big-action secondary" onClick={doBackup} disabled={busy}>
-          <Download className="inline-icon" aria-hidden="true" /> ליצור קובץ גיבוי
+          <Download className="inline-icon" aria-hidden="true" /> {t('ליצור קובץ גיבוי')}
         </button>
         <button type="button" className="big-action secondary" onClick={() => fileRef.current.click()} disabled={busy}>
-          <Upload className="inline-icon" aria-hidden="true" /> לשחזר מגיבוי
+          <Upload className="inline-icon" aria-hidden="true" /> {t('לשחזר מגיבוי')}
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={doRestore} />
-        <p className="field-hint">שחזור רק מוסיף. הוא לא מוחק שום דבר שכבר בטלפון.</p>
+        <p className="field-hint">{t('שחזור רק מוסיף. הוא לא מוחק שום דבר שכבר בטלפון.')}</p>
         {backupMsg && <p className={backupMsg.ok ? 'summary-ok' : 'field-warning'} role="status">{backupMsg.text}</p>}
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><Lock className="inline-icon" aria-hidden="true" /> פרטיות</p>
+        <p className="sub-form-title"><Lock className="inline-icon" aria-hidden="true" /> {t('פרטיות')}</p>
         <ul className="privacy-list">
-          <li>כל הפרטים, התמונות וההקלטות נשמרים רק בטלפון הזה.</li>
-          <li>שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).</li>
-          <li>קריאת המסמכים נעשית בתוך הטלפון, גם בלי אינטרנט.</li>
-          <li>המפה והכתובת משתמשות באינטרנט (OpenStreetMap). נשלח רק המיקום, בלי פרטים אישיים.</li>
-          <li>חוות דעת נשלחת רק כשממלאים את השאלון ולוחצים "לשלוח". נשלחים המייל וסוג הטלפון, בלי שום פרט מהתאונות.</li>
+          <li>{t('כל הפרטים, התמונות וההקלטות נשמרים רק בטלפון הזה.')}</li>
+          <li>{t('שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).')}</li>
+          <li>{t('קריאת המסמכים נעשית בתוך הטלפון, גם בלי אינטרנט.')}</li>
+          <li>{t('המפה והכתובת משתמשות באינטרנט (OpenStreetMap). נשלח רק המיקום, בלי פרטים אישיים.')}</li>
+          <li>{t('חוות דעת נשלחת רק כשממלאים את השאלון ולוחצים "לשלוח". נשלחים המייל וסוג הטלפון, בלי שום פרט מהתאונות.')}</li>
         </ul>
       </section>
 
       <section className="form">
-        <p className="sub-form-title"><MessageCircle className="inline-icon" aria-hidden="true" /> חוות דעת</p>
+        <p className="sub-form-title"><MessageCircle className="inline-icon" aria-hidden="true" /> {t('חוות דעת')}</p>
         <button type="button" className="big-action secondary" onClick={() => navigate('/feedback')}>
-          <MessageCircle className="inline-icon" aria-hidden="true" /> לספר לנו מה דעתך
+          <MessageCircle className="inline-icon" aria-hidden="true" /> {t('לספר לנו מה דעתך')}
         </button>
       </section>
 
-      <p className="app-version">רגע אחרי · גרסה {APP_VERSION}</p>
+      <p className="app-version">{t('רגע אחרי · גרסה {0}', [APP_VERSION])}</p>
       <SavedNote />
       <BottomBar onBack={() => navigate('/')} />
     </Screen>

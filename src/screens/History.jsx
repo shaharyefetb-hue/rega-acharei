@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Calendar, MessageCircle, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
@@ -23,30 +24,30 @@ export default function History() {
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="התאונות הקודמות" explain="כל התאונות שנשמרו בטלפון הזה." />
+      <ScreenTitle title={t('התאונות הקודמות')} explain={t('כל התאונות שנשמרו בטלפון הזה.')} />
       {justDeleted && (
         <div className="undo-box" role="status">
-          <p><Trash2 className="inline-icon" aria-hidden="true" /> התאונה נמחקה.</p>
+          <p><Trash2 className="inline-icon" aria-hidden="true" /> {t('התאונה נמחקה.')}</p>
           <button type="button" className="big-action secondary" onClick={undo}>
-            <Undo2 className="inline-icon" aria-hidden="true" /> טעות, להחזיר אותה
+            <Undo2 className="inline-icon" aria-hidden="true" /> {t('טעות, להחזיר אותה')}
           </button>
         </div>
       )}
-      <HelpBox text="ללחוץ על תאונה כדי לראות את כל הפרטים שלה, להשלים מה שחסר או למחוק אותה." />
+      <HelpBox text={t('ללחוץ על תאונה כדי לראות את כל הפרטים שלה, להשלים מה שחסר או למחוק אותה.')} />
       {list && list.some((a) => a.status === 'done' && !a.practice) && shouldAskFeedback() && (
         <button type="button" className="banner" onClick={() => navigate('/feedback/accident')}>
           <MessageCircle className="banner-icon" aria-hidden="true" />
-          <span><strong>איך היה להשתמש באפליקציה?</strong> 4 שאלות קצרות שעוזרות לשפר אותה.</span>
+          <span><strong>{t('איך היה להשתמש באפליקציה?')}</strong> {t('4 שאלות קצרות שעוזרות לשפר אותה.')}</span>
         </button>
       )}
 
-      {list === null && <p className="loading">רגע...</p>}
-      {list && list.length === 0 && <p className="empty-note">עוד אין תאונות שמורות. ואיזה טוב שכך.</p>}
+      {list === null && <p className="loading">{t('רגע...')}</p>}
+      {list && list.length === 0 && <p className="empty-note">{t('עוד אין תאונות שמורות. ואיזה טוב שכך.')}</p>}
 
       {list && list.length > 0 && (
         <div className="menu-list">
           {list.map((a) => {
-            const who = [a.car.plate && `רכב ${a.car.plate}`, a.driver.name].filter(Boolean).join(' · ')
+            const who = [a.car.plate && t('רכב {0}', [a.car.plate]), a.driver.name].filter(Boolean).join(' · ')
             return (
               <button key={a.id} type="button" className="history-item" onClick={() => navigate(`/accident/${a.id}/9`)}>
                 <span className="history-date">
@@ -54,7 +55,7 @@ export default function History() {
                 </span>
                 {who && <span className="history-who">{who}</span>}
                 <span className={`status-pill ${a.practice ? 'practice' : a.status === 'done' ? 'done' : 'draft'}`}>
-                  {a.practice ? 'תרגול' : a.status === 'done' ? 'הושלמה' : 'באמצע מילוי'}
+                  {a.practice ? t('תרגול') : a.status === 'done' ? t('הושלמה') : t('באמצע מילוי')}
                 </span>
               </button>
             )

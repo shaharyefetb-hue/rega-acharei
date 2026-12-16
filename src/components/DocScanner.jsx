@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { Camera, CircleCheck, Crop, RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import CornerEditor from './CornerEditor.jsx'
@@ -113,8 +114,8 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
           <img src={urls[saved[0].id]} alt={label} />
           <div className="scan-done-text">
             <span className="scan-done-label"><CircleCheck className="inline-icon" aria-hidden="true" /> {label}</span>
-            <button type="button" className="text-button" onClick={takePhoto}>לצלם שוב</button>
-            <button type="button" className="text-button danger" onClick={() => deletePhoto(saved[0].id)}>למחוק</button>
+            <button type="button" className="text-button" onClick={takePhoto}>{t('לצלם שוב')}</button>
+            <button type="button" className="text-button danger" onClick={() => deletePhoto(saved[0].id)}>{t('למחוק')}</button>
           </div>
         </div>
       )}
@@ -134,39 +135,39 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
           {stage === 'working' && (
             <div className="overlay-center">
               <div className="spinner" aria-hidden="true" />
-              <p className="overlay-title">רגע, מסדרים את התמונה...</p>
-              <p className="overlay-note">בפעם הראשונה זה לוקח כמה שניות.</p>
+              <p className="overlay-title">{t('רגע, מסדרים את התמונה...')}</p>
+              <p className="overlay-note">{t('בפעם הראשונה זה לוקח כמה שניות.')}</p>
             </div>
           )}
 
           {stage === 'review' && work && (
             <div className="overlay-body">
               <p className="overlay-title">{label}</p>
-              <p className="overlay-question">התמונה ברורה? אפשר לקרוא את כל מה שכתוב?</p>
-              {previewUrl && <img className="scan-preview" src={previewUrl} alt="התוצאה" />}
+              <p className="overlay-question">{t('התמונה ברורה? אפשר לקרוא את כל מה שכתוב?')}</p>
+              {previewUrl && <img className="scan-preview" src={previewUrl} alt={t('התוצאה')} />}
               {!work.found && work.cvOk && (
-                <p className="field-warning">לא הצלחנו למצוא את שולי המסמך. אפשר ללחוץ "לתקן את המסגרת" או לצלם שוב.</p>
+                <p className="field-warning">{t('לא הצלחנו למצוא את שולי המסמך. אפשר ללחוץ "לתקן את המסגרת" או לצלם שוב.')}</p>
               )}
               {!work.cvOk && (
-                <p className="field-warning">הסורק לא הצליח לפעול בטלפון הזה ({work.cvError}). התמונה נשמרה כמו שהיא.</p>
+                <p className="field-warning">{t('הסורק לא הצליח לפעול בטלפון הזה ({0}). התמונה נשמרה כמו שהיא.', [work.cvError])}</p>
               )}
-              {work.quality?.blurry && <p className="field-warning">התמונה קצת מטושטשת. כדאי לצלם שוב ולהחזיק את הטלפון יציב.</p>}
-              {work.quality?.dark && <p className="field-warning">התמונה חשוכה. כדאי לצלם במקום מואר יותר.</p>}
+              {work.quality?.blurry && <p className="field-warning">{t('התמונה קצת מטושטשת. כדאי לצלם שוב ולהחזיק את הטלפון יציב.')}</p>}
+              {work.quality?.dark && <p className="field-warning">{t('התמונה חשוכה. כדאי לצלם במקום מואר יותר.')}</p>}
               <div className="overlay-actions">
                 <button type="button" className="big-action success" onClick={save}>
-                  <CircleCheck className="inline-icon" aria-hidden="true" /> ברור, לשמור
+                  <CircleCheck className="inline-icon" aria-hidden="true" /> {t('ברור, לשמור')}
                 </button>
                 <button type="button" className="big-action secondary" onClick={takePhoto}>
-                  <Camera className="inline-icon" aria-hidden="true" /> לצלם שוב
+                  <Camera className="inline-icon" aria-hidden="true" /> {t('לצלם שוב')}
                 </button>
                 <div className="small-actions">
                   <button type="button" className="text-button" onClick={() => setStage('adjust')}>
-                    <Crop className="inline-icon" aria-hidden="true" /> לתקן את המסגרת
+                    <Crop className="inline-icon" aria-hidden="true" /> {t('לתקן את המסגרת')}
                   </button>
                   <button type="button" className="text-button" onClick={rotate}>
-                    <RotateCw className="inline-icon" aria-hidden="true" /> לסובב
+                    <RotateCw className="inline-icon" aria-hidden="true" /> {t('לסובב')}
                   </button>
-                  <button type="button" className="text-button" onClick={close}>ביטול</button>
+                  <button type="button" className="text-button" onClick={close}>{t('ביטול')}</button>
                 </div>
               </div>
             </div>
@@ -174,7 +175,7 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
 
           {stage === 'adjust' && work && (
             <div className="overlay-body">
-              <p className="overlay-title">לגרור את 4 העיגולים לפינות של המסמך</p>
+              <p className="overlay-title">{t('לגרור את 4 העיגולים לפינות של המסמך')}</p>
               {previewUrl && (
                 <CornerEditor
                   imageUrl={previewUrl}
@@ -186,10 +187,10 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
               )}
               <div className="overlay-actions">
                 <button type="button" className="big-action success" onClick={applyCorners} disabled={!work.cvOk}>
-                  <Crop className="inline-icon" aria-hidden="true" /> לחתוך לפי המסגרת
+                  <Crop className="inline-icon" aria-hidden="true" /> {t('לחתוך לפי המסגרת')}
                 </button>
                 <button type="button" className="big-action secondary" onClick={keepOriginal}>
-                  לשמור בלי חיתוך
+                  {t('לשמור בלי חיתוך')}
                 </button>
               </div>
             </div>

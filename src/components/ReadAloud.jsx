@@ -1,12 +1,14 @@
+import { info, lang, t } from '../lib/i18n.js'
 import { Square, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 // "Read it to me" – the phone reads the instructions aloud in Hebrew.
 // Helpful when hands are shaking or it is hard to read in the sun.
 
-function hebrewVoice() {
+function matchingVoice() {
   const voices = window.speechSynthesis.getVoices()
-  return voices.find((v) => /^(he|iw)/i.test(v.lang)) || null
+  const prefix = lang === 'he' ? /^(he|iw)/i : new RegExp('^' + lang, 'i')
+  return voices.find((v) => prefix.test(v.lang)) || null
 }
 
 export default function ReadAloud({ text }) {
@@ -25,13 +27,13 @@ export default function ReadAloud({ text }) {
       setSpeaking(false)
       return
     }
-    const voice = hebrewVoice()
+    const voice = matchingVoice()
     if (!voice && synth.getVoices().length > 0) {
       setNoVoice(true)
       return
     }
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'he-IL'
+    u.lang = info.speech
     if (voice) u.voice = voice
     u.rate = 0.9
     u.onend = u.onerror = () => setSpeaking(false)
@@ -43,9 +45,9 @@ export default function ReadAloud({ text }) {
   return (
     <>
       <button type="button" className="read-aloud" onClick={toggle} aria-pressed={speaking}>
-        {speaking ? <Square className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />} {speaking ? 'להפסיק להקריא' : 'להקריא לי'}
+        {speaking ? <Square className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />} {speaking ? t('להפסיק להקריא') : t('להקריא לי')}
       </button>
-      {noVoice && <p className="field-hint">בטלפון הזה לא מותקן קול בעברית, ולכן אי אפשר להקריא.</p>}
+      {noVoice && <p className="field-hint">{t('בטלפון הזה לא מותקן קול בעברית, ולכן אי אפשר להקריא.')}</p>}
     </>
   )
 }

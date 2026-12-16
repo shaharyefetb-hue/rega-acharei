@@ -250,7 +250,6 @@ button { cursor: pointer; }
   font-family: inherit;
   font-size: 1.3rem;
 }
-.field input[dir="ltr"] { text-align: right; }
 .field textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
 .field input:focus, .field textarea:focus { outline: 3px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
 .field-hint { margin: 0; color: var(--muted); font-size: 0.95rem; }
@@ -616,3 +615,9 @@ svg.practice-done-icon { width: 64px; height: 64px; color: var(--primary); margi
 .checklist ul { border-radius: var(--r-card); }
 .big-action { border-radius: var(--r-control); }
 .help { margin-bottom: 8px; }
+
+/* Language */
+.welcome-lang { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.lang-compact { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.95rem; font-weight: 600; color: var(--primary); cursor: pointer; }
+[dir="rtl"] .field input[dir="ltr"] { text-align: right; }
+[dir="ltr"] .field input[dir="ltr"] { text-align: left; }

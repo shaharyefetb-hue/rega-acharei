@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { GraduationCap } from 'lucide-react'
 import { House } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -20,10 +21,10 @@ import { useScanReader } from '../lib/useScanReader.js'
 function practiceBlock(target) {
   const link = target.closest('a[href]')
   const href = link?.getAttribute('href') || ''
-  if (href.startsWith('tel:')) return `בתרגול לא מתקשרים באמת. ביום אמת הכפתור הזה מחייג ל-${href.slice(4)}.`
-  if (href.includes('wa.me')) return 'בתרגול לא שולחים באמת. ביום אמת זה פותח וואטסאפ.'
-  if (target.closest('.real-send')) return 'בתרגול לא שולחים באמת. ביום אמת זה שולח את הפרטים בוואטסאפ.'
-  if (target.closest(".share-box button")) return 'בתרגול לא שולחים באמת. ביום אמת הכפתור הזה שולח את הדוח.'
+  if (href.startsWith('tel:')) return t('בתרגול לא מתקשרים באמת. ביום אמת הכפתור הזה מחייג ל-{0}.', [href.slice(4)])
+  if (href.includes('wa.me')) return t('בתרגול לא שולחים באמת. ביום אמת זה פותח וואטסאפ.')
+  if (target.closest('.real-send')) return t('בתרגול לא שולחים באמת. ביום אמת זה שולח את הפרטים בוואטסאפ.')
+  if (target.closest(".share-box button")) return t('בתרגול לא שולחים באמת. ביום אמת הכפתור הזה שולח את הדוח.')
   return null
 }
 
@@ -74,12 +75,12 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
   // After a scan is saved: read the text from it (on the phone) and fill empty fields.
   const { ocr, onScan, onReplace, onClear } = useScanReader({ get: getAcc, apply: set, autofill: autofillAccident })
 
-  if (acc === undefined) return <Screen><p className="loading">רגע...</p></Screen>
+  if (acc === undefined) return <Screen><p className="loading">{t('רגע...')}</p></Screen>
   if (acc === null) {
     return (
       <Screen withBottomBar>
-        <ScreenTitle title="התאונה לא נמצאה" explain="אולי היא נמחקה." />
-        <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" />
+        <ScreenTitle title={t('התאונה לא נמצאה')} explain={t('אולי היא נמחקה.')} />
+        <BottomBar onNext={() => navigate('/')} nextLabel={t('לדף הבית')} />
       </Screen>
     )
   }
@@ -139,11 +140,11 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
     <Screen withBottomBar>
       <div onClickCapture={onClickCapture}>
       {acc.practice && (
-        <p className="practice-banner" role="note"><GraduationCap className="inline-icon" aria-hidden="true" /> זה תרגול. לא מתקשרים ולא שולחים באמת, ובסוף הכול נמחק.</p>
+        <p className="practice-banner" role="note"><GraduationCap className="inline-icon" aria-hidden="true" /> {t('זה תרגול. לא מתקשרים ולא שולחים באמת, ובסוף הכול נמחק.')}</p>
       )}
       {practiceMsg && <p className="practice-toast" role="status"><GraduationCap className="inline-icon" aria-hidden="true" /> {practiceMsg}</p>}
       <button type="button" className="home-link" onClick={() => navigate('/')}>
-        <House className="inline-icon" aria-hidden="true" /> לדף הבית
+        <House className="inline-icon" aria-hidden="true" /> {t('לדף הבית')}
       </button>
       <ProgressBar current={index + 1} total={STEPS.length} />
       <ScreenTitle title={step.title} explain={step.explain} />
@@ -155,7 +156,7 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
       <BottomBar
         onBack={back}
         onNext={next}
-        nextLabel={isLast ? (acc.practice ? 'לסיים את התרגול' : 'לסיים ולשמור') : 'הבא'}
+        nextLabel={isLast ? (acc.practice ? t('לסיים את התרגול') : t('לסיים ולשמור')) : t('הבא')}
         nextVariant={isLast ? 'success' : 'primary'}
       />
       </div>

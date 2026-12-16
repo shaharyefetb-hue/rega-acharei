@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -44,5 +45,5 @@ export default function LocationMap({ coords, onMove }) {
     }
   }, [coords.lat, coords.lng])
 
-  return <div className="location-map" ref={boxRef} role="img" aria-label="מפה עם סיכה במקום התאונה" />
+  return <div className="location-map" ref={boxRef} role="img" aria-label={t('מפה עם סיכה במקום התאונה')} />
 }

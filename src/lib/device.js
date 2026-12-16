@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 // A random, permanent id for this phone – so feedback from the same phone can be
 // recognised as the same person. It says nothing about who the person is.
 export function ensureDeviceId() {
@@ -20,5 +21,5 @@ export function deviceDescription() {
   const android = /Android (\d+(?:\.\d+)?)(?:;[^;)]*)*?;\s*([^;)]+?)\s*(?:Build|\))/.exec(ua)
   if (android) return `Android ${android[1]} · ${android[2]}`
   if (/Android/.test(ua)) return 'Android'
-  return /Mac|Windows|Linux/.exec(ua)?.[0] || 'מכשיר אחר'
+  return /Mac|Windows|Linux/.exec(ua)?.[0] || t('מכשיר אחר')
 }
