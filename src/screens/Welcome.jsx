@@ -4,10 +4,11 @@ import { BottomBar, MenuButton, Screen, ScreenTitle } from '../components/ui.jsx
 import { TextField } from '../components/fields.jsx'
 import { getProfile, saveProfile } from '../lib/db.js'
 import { ensureDeviceId } from '../lib/device.js'
+import { TourCards } from './Tour.jsx'
 
 export const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v || '').trim())
 
-// First time the app opens: what it is, then the email the report goes to.
+// First time the app opens: a one-minute tour, then the email the report goes to.
 // An accident always comes first – one button skips everything.
 export default function Welcome() {
   const [part, setPart] = useState(1)
@@ -48,21 +49,14 @@ export default function Welcome() {
   )
 
   if (part === 1) {
+    const toForm = () => { setPart(2); window.scrollTo(0, 0) }
     return (
-      <Screen withBottomBar>
-        {urgent}
-        <header className="home-header">
-          <img className="home-logo" src="./icon.svg" alt="" />
-          <h1>ברוכים הבאים ל"רגע אחרי"</h1>
-        </header>
-        <ul className="practice-list">
-          <li>🚗 אחרי תאונה, האפליקציה מובילה צעד אחרי צעד ואוספת את כל הפרטים מהנהג השני.</li>
-          <li>📸 מצלמים את המסמכים – והפרטים מתמלאים לבד.</li>
-          <li>📄 בסוף יוצא דוח מסודר לשלוח לביטוח או למשפחה.</li>
-          <li>🔒 כל המידע נשמר רק בטלפון הזה. שום דבר לא נשלח בלי שבוחרים לשלוח.</li>
-        </ul>
-        <BottomBar onNext={() => { setPart(2); window.scrollTo(0, 0) }} nextLabel="הבא" />
-      </Screen>
+      <TourCards
+        top={<>{urgent}<p className="tour-welcome">👋 ברוכים הבאים ל"רגע אחרי" – דקה אחת, ומכירים הכול</p></>}
+        finalLabel="להמשיך"
+        onDone={toForm}
+        onSkip={toForm}
+      />
     )
   }
 
@@ -88,16 +82,15 @@ export default function Welcome() {
           <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
           <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
         </section>
-        <BottomBar onBack={() => setPart(1)} onNext={finish} nextLabel="סיום" nextVariant="success" />
+        <BottomBar onBack={() => { setPart(1); window.scrollTo(0, 0) }} onNext={finish} nextLabel="סיום" nextVariant="success" />
       </Screen>
     )
   }
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="מעולה! מה עכשיו?" explain="שני דברים קצרים, בזמן רגוע – ואז ביום של תאונה הכול מוכן." />
+      <ScreenTitle title="מעולה! הכול מוכן." explain="עוד דבר אחד קצר, מתי שנוח – ואז ביום של תאונה הכול מוכן." />
       <MenuButton icon="🪪" label="למלא את הפרטים שלי" hint="מצלמים רישיון וביטוח – 3 דקות" onClick={() => replaceRoute('/my-details')} />
-      <MenuButton icon="🎓" label="לתרגל פעם אחת" hint="לעבור על כל השלבים בלי תאונה אמיתית" onClick={() => replaceRoute('/practice')} />
       <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" />
     </Screen>
   )

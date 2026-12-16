@@ -83,7 +83,7 @@ export default function Home() {
       <div className="menu-list">
         <MenuButton icon="🪪" label="הפרטים שלי" hint="להראות לנהג השני" onClick={() => navigate('/my-details')} />
         <MenuButton icon="📁" label="התאונות הקודמות" onClick={() => navigate('/history')} />
-        <MenuButton icon="🎓" label="לתרגל" hint="לנסות את כל השלבים בלי תאונה אמיתית" onClick={() => navigate('/practice')} />
+        <MenuButton icon="🎬" label="סיור קצר באפליקציה" hint="דקה אחת – מה האפליקציה יודעת לעשות" onClick={() => navigate('/tour')} />
         <MenuButton icon="📋" label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
         <MenuButton icon="❓" label="שאלות נפוצות" onClick={() => navigate('/faq')} />
         <MenuButton icon="⚙️" label="הגדרות" hint="איש קשר לחירום, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />

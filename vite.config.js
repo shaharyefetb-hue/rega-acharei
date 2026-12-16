@@ -39,7 +39,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,gz}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,gz}'],
         // The old-phone OCR engine is downloaded only if a phone needs it.
         globIgnores: ['**/ocr/tesseract-core-lstm.wasm.js'],
         // The document scanner (OpenCV, ~13MB) and the OCR engine are kept on the phone for offline use.

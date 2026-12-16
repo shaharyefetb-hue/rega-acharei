@@ -9,6 +9,7 @@ import StartAccident from './accident/StartAccident.jsx'
 import AccidentFlow from './accident/AccidentFlow.jsx'
 import { PracticeDone, PracticeStart } from './screens/Practice.jsx'
 import Welcome from './screens/Welcome.jsx'
+import Tour from './screens/Tour.jsx'
 import Feedback from './screens/Feedback.jsx'
 import Faq from './screens/Faq.jsx'
 
@@ -24,6 +25,7 @@ export default function App() {
   if (path === '/accident/start') return <StartAccident />
   if (path === '/welcome') return <Welcome />
   if (path === '/faq') return <Faq />
+  if (path === '/tour') return <Tour />
   if (path === '/feedback') return <Feedback context="settings" />
   if (path === '/feedback/practice') return <Feedback context="practice" />
   if (path === '/feedback/accident') return <Feedback context="accident" />
