@@ -1,3 +1,4 @@
+import { IdCard, Phone, Siren } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate, replaceRoute } from '../router.js'
 import { BottomBar, MenuButton, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -44,7 +45,7 @@ export default function Welcome() {
 
   const urgent = (
     <button type="button" className="urgent-skip" onClick={() => replaceRoute('/accident/start')}>
-      🚨 קרתה תאונה עכשיו? להתחיל מיד
+      <Siren className="inline-icon" aria-hidden="true" /> קרתה תאונה עכשיו? להתחיל מיד
     </button>
   )
 
@@ -52,7 +53,7 @@ export default function Welcome() {
     const toForm = () => { setPart(2); window.scrollTo(0, 0) }
     return (
       <TourCards
-        top={<>{urgent}<p className="tour-welcome">👋 ברוכים הבאים ל"רגע אחרי" – דקה אחת, ומכירים הכול</p></>}
+        top={<>{urgent}<p className="tour-welcome">ברוכים הבאים ל"רגע אחרי" – דקה אחת, ומכירים הכול</p></>}
         finalLabel="להמשיך"
         onDone={toForm}
         onSkip={toForm}
@@ -77,7 +78,7 @@ export default function Welcome() {
             placeholder="name@gmail.com"
             warning={emailBad ? 'צריך כתובת מייל מלאה, למשל name@gmail.com' : ''}
           />
-          <p className="sub-form-title">📞 איש קשר לחירום (אפשר גם אחר כך)</p>
+          <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> איש קשר לחירום (אפשר גם אחר כך)</p>
           <p className="field-hint">בדרך כלל אבא, אמא או בן/בת – יופיע כפתור גדול להתקשר אליו.</p>
           <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
           <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
@@ -90,7 +91,7 @@ export default function Welcome() {
   return (
     <Screen withBottomBar>
       <ScreenTitle title="מעולה! הכול מוכן." explain="עוד דבר אחד קצר, מתי שנוח – ואז ביום של תאונה הכול מוכן." />
-      <MenuButton icon="🪪" label="למלא את הפרטים שלי" hint="מצלמים רישיון וביטוח – 3 דקות" onClick={() => replaceRoute('/my-details')} />
+      <MenuButton icon={IdCard} label="למלא את הפרטים שלי" hint="מצלמים רישיון וביטוח – 3 דקות" onClick={() => replaceRoute('/my-details')} />
       <BottomBar onNext={() => navigate('/')} nextLabel="לדף הבית" />
     </Screen>
   )

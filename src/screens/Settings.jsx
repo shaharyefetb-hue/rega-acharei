@@ -1,3 +1,4 @@
+import { Download, HardDrive, Lock, Mail, MessageCircle, Phone, Share2, Smartphone, Upload, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -77,45 +78,45 @@ export default function Settings() {
       <ScreenTitle title="הגדרות" explain="דברים שמסדרים פעם אחת, בזמן רגוע." />
 
       <section className="form">
-        <p className="sub-form-title">📧 המייל שלי</p>
+        <p className="sub-form-title"><Mail className="inline-icon" aria-hidden="true" /> המייל שלי</p>
         <p className="field-hint">לכאן שולחים את דוח התאונה בלחיצה אחת.</p>
         <TextField label="מייל" type="email" inputMode="email" dir="ltr" value={p.email || ''} onChange={update('email')} placeholder="name@gmail.com" />
       </section>
 
       <section className="form">
-        <p className="sub-form-title">📞 איש קשר לחירום</p>
+        <p className="sub-form-title"><Phone className="inline-icon" aria-hidden="true" /> איש קשר לחירום</p>
         <p className="field-hint">בדרך כלל אבא, אמא או בן/בת. בדף הבית ובמסך הבטיחות יופיע כפתור גדול להתקשר אליו, ובכל שלב אפשר לשלוח לו בוואטסאפ את מה שנאסף.</p>
         <TextField label="שם" value={p.familyName || ''} onChange={update('familyName')} placeholder="לדוגמה: אבא" />
         <TextField label="טלפון" type="tel" inputMode="tel" value={p.familyPhone || ''} onChange={update('familyPhone')} placeholder="לדוגמה: 050-1234567" />
       </section>
 
       <section className="form">
-        <p className="sub-form-title">📤 לשלוח את האפליקציה למישהו</p>
+        <p className="sub-form-title"><Share2 className="inline-icon" aria-hidden="true" /> לשלוח את האפליקציה למישהו</p>
         <p className="field-hint">הודעה עם קישור והסבר קצר איך מתקינים.</p>
         <button type="button" className="big-action secondary" onClick={() => shareText(inviteText())}>
-          <span aria-hidden="true">📤</span> לשלוח את האפליקציה
+          <Share2 className="inline-icon" aria-hidden="true" /> לשלוח את האפליקציה
         </button>
         {p.familyPhone && (
           <button type="button" className="big-action secondary" onClick={() => shareText(inviteText(), p.familyPhone)}>
-            <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'איש הקשר'} בוואטסאפ
+            <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{p.familyName || 'איש הקשר'} בוואטסאפ
           </button>
         )}
       </section>
 
       <section className="form">
-        <p className="sub-form-title">📲 התקנה במסך הבית</p>
+        <p className="sub-form-title"><Smartphone className="inline-icon" aria-hidden="true" /> התקנה במסך הבית</p>
         <p className="field-hint">ככה האפליקציה נפתחת בלחיצה ועובדת גם בלי אינטרנט.</p>
         <InstallGuide />
       </section>
 
       <section className="form">
-        <p className="sub-form-title">💾 גיבוי</p>
+        <p className="sub-form-title"><HardDrive className="inline-icon" aria-hidden="true" /> גיבוי</p>
         <p className="field-hint">קובץ אחד עם כל התאונות, הפרטים והתמונות – למקרה שמחליפים טלפון.</p>
         <button type="button" className="big-action secondary" onClick={doBackup} disabled={busy}>
-          <span aria-hidden="true">💾</span> ליצור קובץ גיבוי
+          <Download className="inline-icon" aria-hidden="true" /> ליצור קובץ גיבוי
         </button>
         <button type="button" className="big-action secondary" onClick={() => fileRef.current.click()} disabled={busy}>
-          <span aria-hidden="true">📂</span> לשחזר מגיבוי
+          <Upload className="inline-icon" aria-hidden="true" /> לשחזר מגיבוי
         </button>
         <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={doRestore} />
         <p className="field-hint">שחזור רק מוסיף – הוא לא מוחק שום דבר שכבר בטלפון.</p>
@@ -123,7 +124,7 @@ export default function Settings() {
       </section>
 
       <section className="form">
-        <p className="sub-form-title">🔒 פרטיות</p>
+        <p className="sub-form-title"><Lock className="inline-icon" aria-hidden="true" /> פרטיות</p>
         <ul className="privacy-list">
           <li>כל הפרטים, התמונות וההקלטות נשמרים רק בטלפון הזה.</li>
           <li>שום דבר לא נשלח לשרת. שולחים רק כשבוחרים לשלוח (וואטסאפ, מייל).</li>
@@ -134,9 +135,9 @@ export default function Settings() {
       </section>
 
       <section className="form">
-        <p className="sub-form-title">💬 חוות דעת</p>
+        <p className="sub-form-title"><MessageCircle className="inline-icon" aria-hidden="true" /> חוות דעת</p>
         <button type="button" className="big-action secondary" onClick={() => navigate('/feedback')}>
-          <span aria-hidden="true">💬</span> לספר לנו מה דעתך
+          <MessageCircle className="inline-icon" aria-hidden="true" /> לספר לנו מה דעתך
         </button>
       </section>
 

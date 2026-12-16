@@ -1,3 +1,5 @@
+import { CircleCheck, Phone } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { CallContact, useProfile } from '../components/EmergencyContact.jsx'
 
 // Step 1, in two parts:
@@ -9,7 +11,7 @@ function SafePlace({ onConfirm, profile }) {
     <section className="safety">
       <div className="safety-alert">
         <p className="safety-alert-title">
-          <span aria-hidden="true">⚠️</span> קודם כול – לעצור במקום בטוח
+          <TriangleAlert className="inline-icon" aria-hidden="true" /> קודם כול – לעצור במקום בטוח
         </p>
         <p>לפני שעונים על שאלות או מצלמים – לוודא שאנחנו לא עומדים על הכביש.</p>
       </div>
@@ -25,7 +27,7 @@ function SafePlace({ onConfirm, profile }) {
 
       <div className="checklist highway">
         <p className="checklist-title">
-          <span aria-hidden="true">🛣️</span> בכביש מהיר או בין-עירוני:
+          בכביש מהיר או בין-עירוני:
         </p>
         <ul>
           <li>ללבוש אפוד זוהר עוד לפני שיוצאים מהרכב</li>
@@ -37,12 +39,12 @@ function SafePlace({ onConfirm, profile }) {
       </div>
 
       <a className="call-button police small" href="tel:100">
-        <span aria-hidden="true">🚓</span> צריך עזרה? משטרה – 100
+        <Phone className="inline-icon" aria-hidden="true" /> צריך עזרה? משטרה – 100
       </a>
       <CallContact profile={profile} small />
 
       <button type="button" className="big-action success" onClick={onConfirm}>
-        <span aria-hidden="true">✅</span> אנחנו במקום בטוח – אפשר להמשיך
+        <CircleCheck className="inline-icon" aria-hidden="true" /> אנחנו במקום בטוח – אפשר להמשיך
       </button>
     </section>
   )
@@ -75,13 +77,13 @@ function Injured({ answer, onAnswer, profile }) {
         <div className="emergency">
           <p className="emergency-title">לחייג עכשיו:</p>
           <a className="call-button mda" href="tel:101">
-            <span aria-hidden="true">🚑</span> מד"א – 101
+            <Phone className="inline-icon" aria-hidden="true" /> מד"א – 101
           </a>
           <a className="call-button police" href="tel:100">
-            <span aria-hidden="true">🚓</span> משטרה – 100
+            <Phone className="inline-icon" aria-hidden="true" /> משטרה – 100
           </a>
           <a className="call-button fire" href="tel:102">
-            <span aria-hidden="true">🚒</span> כבאות – 102
+            <Phone className="inline-icon" aria-hidden="true" /> כבאות – 102
           </a>
           <CallContact profile={profile} small />
           <p className="warning">כשיש פצועים: לא להזיז את הרכבים ולחכות למשטרה.</p>
@@ -90,7 +92,7 @@ function Injured({ answer, onAnswer, profile }) {
 
       {answer === 'no' && (
         <p className="summary-ok">
-          <span aria-hidden="true">💙</span> איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.
+          איזה מזל. עכשיו נאסוף את הפרטים בנחת, צעד אחרי צעד.
         </p>
       )}
       {answer === 'no' && <CallContact profile={profile} small />}

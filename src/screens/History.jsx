@@ -1,3 +1,4 @@
+import { Calendar, MessageCircle, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, HelpBox, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -25,16 +26,16 @@ export default function History() {
       <ScreenTitle title="התאונות הקודמות" explain="כל התאונות שנשמרו בטלפון הזה." />
       {justDeleted && (
         <div className="undo-box" role="status">
-          <p><span aria-hidden="true">🗑️</span> התאונה נמחקה.</p>
+          <p><Trash2 className="inline-icon" aria-hidden="true" /> התאונה נמחקה.</p>
           <button type="button" className="big-action secondary" onClick={undo}>
-            <span aria-hidden="true">↩️</span> טעות – להחזיר אותה
+            <Undo2 className="inline-icon" aria-hidden="true" /> טעות – להחזיר אותה
           </button>
         </div>
       )}
       <HelpBox text="ללחוץ על תאונה כדי לראות את כל הפרטים שלה, להשלים מה שחסר או למחוק אותה." />
       {list && list.some((a) => a.status === 'done' && !a.practice) && shouldAskFeedback() && (
         <button type="button" className="banner" onClick={() => navigate('/feedback/accident')}>
-          <span className="banner-icon" aria-hidden="true">💬</span>
+          <MessageCircle className="banner-icon" aria-hidden="true" />
           <span><strong>איך היה להשתמש באפליקציה?</strong> 4 שאלות קצרות שעוזרות לשפר אותה.</span>
         </button>
       )}
@@ -49,7 +50,7 @@ export default function History() {
             return (
               <button key={a.id} type="button" className="history-item" onClick={() => navigate(`/accident/${a.id}/9`)}>
                 <span className="history-date">
-                  <span aria-hidden="true">📅</span> {formatDateTime(a.when || a.createdAt)}
+                  <Calendar className="inline-icon" aria-hidden="true" /> {formatDateTime(a.when || a.createdAt)}
                 </span>
                 {who && <span className="history-who">{who}</span>}
                 <span className={`status-pill ${a.practice ? 'practice' : a.status === 'done' ? 'done' : 'draft'}`}>

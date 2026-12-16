@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronLeft, CircleHelp } from 'lucide-react'
 
 // Shared building blocks. Everything is big, labelled with words,
 // and always in the same place, so the app is easy for everyone.
@@ -16,14 +17,21 @@ export function ScreenTitle({ title, explain }) {
   )
 }
 
+// icon: an icon component (lucide) – or, on screens not yet moved over, an emoji.
 export function MenuButton({ icon, label, hint, onClick, variant = 'normal' }) {
+  const Icon = typeof icon === 'string' ? null : icon
   return (
     <button type="button" className={`menu-button ${variant}`} onClick={onClick}>
-      <span className="menu-icon" aria-hidden="true">{icon}</span>
+      {Icon ? (
+        <span className="menu-icon-box" aria-hidden="true"><Icon strokeWidth={2} /></span>
+      ) : (
+        <span className="menu-icon" aria-hidden="true">{icon}</span>
+      )}
       <span className="menu-text">
         <span className="menu-label">{label}</span>
         {hint && <span className="menu-hint">{hint}</span>}
       </span>
+      {Icon && variant !== 'danger' && <ChevronLeft className="menu-chevron" aria-hidden="true" />}
     </button>
   )
 }
@@ -34,7 +42,7 @@ export function HelpBox({ text }) {
   return (
     <div className="help">
       <button type="button" className="help-toggle" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span aria-hidden="true">❓</span> {open ? 'סגירת ההסבר' : 'איך עושים את זה?'}
+        <CircleHelp className="inline-icon" aria-hidden="true" /> {open ? 'סגירת ההסבר' : 'איך עושים את זה?'}
       </button>
       {open && <p className="help-text">{text}</p>}
     </div>

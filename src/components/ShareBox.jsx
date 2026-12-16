@@ -1,3 +1,4 @@
+import { FileText, Mail, MessageCircle, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getProfile } from '../lib/db.js'
 import { buildPdf, emailReport, reportFileName, reportText, shareFile, shareText } from '../lib/report.js'
@@ -36,7 +37,7 @@ export default function ShareBox({ acc, photos }) {
           {family?.email && (
             <>
               <button type="button" className="big-action" onClick={() => emailReport(acc, family)}>
-                <span aria-hidden="true">📧</span> לשלוח למייל שלי
+                <Mail className="inline-icon" aria-hidden="true" /> לשלוח למייל שלי
               </button>
               <p className="field-hint" dir="auto">נפתח המייל עם כל הפרטים, אל {family.email} – רק ללחוץ "שליחה".</p>
             </>
@@ -48,18 +49,18 @@ export default function ShareBox({ acc, photos }) {
                 {busy.total ? ` מכינים את הדוח... (עמוד ${busy.done} מתוך ${busy.total})` : ' מכינים את הדוח...'}
               </>
             ) : (
-              <><span aria-hidden="true">📄</span> לשלוח דוח מסודר (PDF)</>
+              <><FileText className="inline-icon" aria-hidden="true" /> לשלוח דוח מסודר (PDF)</>
             )}
           </button>
           <p className="field-hint">עם כל הפרטים, הצילומים והמסמכים. אפשר לבחור וואטסאפ, מייל או כל אפליקציה אחרת.</p>
 
           {family?.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => sendText(family.familyPhone)}>
-              <span aria-hidden="true">👪</span> לשלוח את הפרטים ל{family.familyName || 'איש הקשר'} בוואטסאפ
+              <Users className="inline-icon" aria-hidden="true" /> לשלוח את הפרטים ל{family.familyName || 'איש הקשר'} בוואטסאפ
             </button>
           )}
           <button type="button" className="big-action secondary" onClick={() => sendText()}>
-            <span aria-hidden="true">💬</span> לשלוח את הפרטים בהודעה
+            <MessageCircle className="inline-icon" aria-hidden="true" /> לשלוח את הפרטים בהודעה
           </button>
 
           {result === 'shared' && <p className="summary-ok">✓ נשלח</p>}

@@ -1,3 +1,4 @@
+import { Ban, Car, CircleHelp, PersonStanding, Phone, Scooter, SquareParking, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 
 // Situations that don't fit the usual flow. Short, calm instructions for each.
@@ -5,7 +6,7 @@ import { useState } from 'react'
 const CASES = [
   {
     id: 'fled',
-    icon: '🏃',
+    icon: PersonStanding,
     title: 'הנהג השני ברח',
     steps: [
       'לא לרדוף אחריו.',
@@ -18,7 +19,7 @@ const CASES = [
   },
   {
     id: 'refuses',
-    icon: '🙅',
+    icon: Ban,
     title: 'הנהג מסרב לתת פרטים',
     steps: [
       'לא להתווכח ולא להתעמת.',
@@ -30,7 +31,7 @@ const CASES = [
   },
   {
     id: 'uninsured',
-    icon: '❓',
+    icon: CircleHelp,
     title: 'אין לו ביטוח או שהביטוח לא בתוקף',
     steps: [
       'בכל זאת לצלם את רישיון הנהיגה, רישיון הרכב ומספר הרכב.',
@@ -41,7 +42,7 @@ const CASES = [
   },
   {
     id: 'parked',
-    icon: '🅿️',
+    icon: SquareParking,
     title: 'פגעתי ברכב חונה ואין אף אחד',
     steps: [
       'לחפש את בעל הרכב בסביבה.',
@@ -52,7 +53,7 @@ const CASES = [
   },
   {
     id: 'many',
-    icon: '🚗',
+    icon: Car,
     title: 'יותר מרכב אחד מעורב',
     steps: [
       'למלא כאן את הנהג שהכי קשור לתאונה.',
@@ -62,7 +63,7 @@ const CASES = [
   },
   {
     id: 'walker',
-    icon: '🛴',
+    icon: Scooter,
     title: 'קורקינט, אופניים או הולך רגל',
     steps: [
       'קודם כול – לבדוק שאין פגיעה. אם יש – מד"א 101.',
@@ -78,13 +79,13 @@ export default function SpecialCases() {
   return (
     <details className="special-cases">
       <summary>
-        <span aria-hidden="true">⚠️</span> מצב לא רגיל? (ברח, מסרב, אין ביטוח...)
+        <TriangleAlert className="inline-icon" aria-hidden="true" /> מצב לא רגיל? (ברח, מסרב, אין ביטוח...)
       </summary>
       <div className="special-list">
         {CASES.map((c) => (
           <div key={c.id} className={`special-case ${open === c.id ? 'open' : ''}`}>
             <button type="button" className="special-title" aria-expanded={open === c.id} onClick={() => setOpen(open === c.id ? null : c.id)}>
-              <span aria-hidden="true">{c.icon}</span> {c.title}
+              <c.icon className="inline-icon" aria-hidden="true" /> {c.title}
             </button>
             {open === c.id && (
               <div className="special-body">
@@ -93,7 +94,7 @@ export default function SpecialCases() {
                 </ol>
                 {c.call && (
                   <a className="call-button police small" href="tel:100">
-                    <span aria-hidden="true">🚓</span> משטרה – 100
+                    <Phone className="inline-icon" aria-hidden="true" /> משטרה – 100
                   </a>
                 )}
               </div>

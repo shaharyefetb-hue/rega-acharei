@@ -109,7 +109,7 @@ export function reportSections(acc, me) {
 }
 
 export function reportText(acc, me) {
-  const out = ['🚗 דוח תאונה – נאסף באפליקציה "רגע אחרי"', '']
+  const out = ['דוח תאונה – נאסף באפליקציה "רגע אחרי"', '']
   for (const s of reportSections(acc, me)) {
     out.push(`*${s.title}*`)
     for (const [label, value] of s.rows) out.push(`${label}: ${value}`)

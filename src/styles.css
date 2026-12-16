@@ -561,3 +561,29 @@ button { cursor: pointer; }
 /* On first open the "accident now?" button and the greeting take room above the card. */
 .screen:has(.urgent-skip) .tour-phone { height: clamp(170px, calc(100vh - 610px), 440px); }
 .screen:has(.urgent-skip) .urgent-skip { padding: 8px; margin-bottom: 4px; }
+
+/* ---------- Icons (lucide) instead of emoji ---------- */
+.menu-icon-box { flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: rgba(31, 78, 121, 0.09); color: var(--primary); }
+.menu-icon-box svg { width: 28px; height: 28px; }
+.menu-button.danger .menu-icon-box { width: 64px; height: 64px; border-radius: 18px; background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+.menu-button.danger .menu-icon-box svg { width: 38px; height: 38px; }
+.menu-chevron { margin-inline-start: auto; flex: none; width: 24px; height: 24px; color: var(--muted); opacity: 0.6; }
+.inline-icon { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
+svg.banner-icon { width: 30px; height: 30px; flex: none; color: var(--primary); }
+@media (prefers-color-scheme: dark) { .menu-icon-box { background: rgba(79, 143, 208, 0.16); } }
+.menu-button:has(.menu-icon-box) { gap: 12px; padding-inline-end: 10px; }
+.menu-button:has(.menu-icon-box) .menu-text { flex: 1; min-width: 0; }
+.menu-chevron { width: 20px; height: 20px; margin-inline-start: 0; }
+.shot-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(31, 78, 121, 0.09); color: var(--primary); font-size: 0; }
+.shot-icon svg { width: 26px; height: 26px; }
+.shot-icon.ok { background: var(--success-soft); color: var(--success); }
+svg.scan-icon { width: 34px; height: 34px; }
+svg.practice-done-icon { width: 64px; height: 64px; color: var(--primary); margin: 0 auto; display: block; }
+.tour-icons { display: flex; justify-content: center; gap: 28px; color: var(--primary); }
+.tour-icons svg { width: 64px; height: 64px; }
+.ease-face svg { width: 34px; height: 34px; }
+.practice-list .inline-icon { color: var(--primary); margin-inline-end: 4px; }
+.sub-form-title .inline-icon { margin-inline-end: 2px; }
+.call-button .inline-icon, .big-action .inline-icon { margin-inline-end: 4px; }
+.field-auto .inline-icon { color: var(--success); }
+.map-pin { background: none; border: none; }

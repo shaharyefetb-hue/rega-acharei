@@ -1,3 +1,4 @@
+import { Mic } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { addPhoto, deletePhoto, usePhotos, usePhotoUrls } from '../lib/photos.js'
 
@@ -79,7 +80,7 @@ export default function VoiceNote({ owner, kind, label = 'להקליט בקול'
     <div className="voice-note">
       {recordings.map((r, n) => (
         <div className="voice-item" key={r.id}>
-          <span className="voice-label">🎙️ הקלטה {n + 1}</span>
+          <span className="voice-label"><Mic className="inline-icon" aria-hidden="true" /> הקלטה {n + 1}</span>
           <audio controls preload="metadata" src={urls[r.id]} />
           <button type="button" className="text-button danger" onClick={() => deletePhoto(r.id)}>למחוק</button>
         </div>
@@ -91,7 +92,7 @@ export default function VoiceNote({ owner, kind, label = 'להקליט בקול'
         </button>
       ) : (
         <button type="button" className="big-action secondary" onClick={start}>
-          <span aria-hidden="true">🎙️</span> {recordings.length ? 'להקליט עוד' : label}
+          <Mic className="inline-icon" aria-hidden="true" /> {recordings.length ? 'להקליט עוד' : label}
         </button>
       )}
       {state === 'denied' && (

@@ -1,3 +1,4 @@
+import { CircleCheck, MapPin, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { formatDateTime } from '../lib/format.js'
 import { mapLink } from '../lib/location.js'
@@ -68,7 +69,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
     <section className="summary">
       {missingCount === 0 ? (
         <p className="summary-ok">
-          <span aria-hidden="true">✅</span> כל הפרטים החשובים נאספו!
+          <CircleCheck className="inline-icon" aria-hidden="true" /> כל הפרטים החשובים נאספו!
         </p>
       ) : (
         <details className="missing-list" open={missingCount <= 3}>
@@ -94,7 +95,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
         <Row label="איפה" value={[acc.place || (acc.coords && 'המיקום במפה נשמר'), acc.placeNotes].filter(Boolean).join(' – ')} />
         {acc.coords && (
           <div className="detail-row">
-            <a href={mapLink(acc.coords)} target="_blank" rel="noreferrer">📍 לראות את המקום במפה</a>
+            <a href={mapLink(acc.coords)} target="_blank" rel="noreferrer"><MapPin className="inline-icon" aria-hidden="true" /> לראות את המקום במפה</a>
           </div>
         )}
         <Row label="פצועים" value={acc.injured === 'yes' ? 'כן' : acc.injured === 'no' ? 'לא' : ''} />
@@ -119,7 +120,7 @@ export default function SummaryStep({ acc, photos, voices = [], goToStep, onDele
       <div className="delete-area">
         {!confirmDelete ? (
           <button type="button" className="text-button danger" onClick={() => setConfirmDelete(true)}>
-            <span aria-hidden="true">🗑️</span> למחוק את התאונה הזאת
+            <Trash2 className="inline-icon" aria-hidden="true" /> למחוק את התאונה הזאת
           </button>
         ) : (
           <div className="confirm-box">

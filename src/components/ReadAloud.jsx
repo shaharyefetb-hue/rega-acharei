@@ -1,3 +1,4 @@
+import { Square, Volume2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 // "Read it to me" – the phone reads the instructions aloud in Hebrew.
@@ -42,7 +43,7 @@ export default function ReadAloud({ text }) {
   return (
     <>
       <button type="button" className="read-aloud" onClick={toggle} aria-pressed={speaking}>
-        <span aria-hidden="true">{speaking ? '⏹️' : '🔊'}</span> {speaking ? 'להפסיק להקריא' : 'להקריא לי'}
+        {speaking ? <Square className="inline-icon" aria-hidden="true" /> : <Volume2 className="inline-icon" aria-hidden="true" />} {speaking ? 'להפסיק להקריא' : 'להקריא לי'}
       </button>
       {noVoice && <p className="field-hint">בטלפון הזה לא מותקן קול בעברית, ולכן אי אפשר להקריא.</p>}
     </>

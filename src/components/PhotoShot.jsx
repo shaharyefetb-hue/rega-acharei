@@ -1,9 +1,10 @@
+import { Camera, CircleCheck } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { addPhoto, compressPhoto, deletePhoto, usePhotoUrls } from '../lib/photos.js'
 import { OcrNote } from './fields.jsx'
 
 // One guided photo task ("the damage on the other car"). Can hold several photos.
-export default function PhotoShot({ owner, kind, label, hint, icon = '📷', photos, onAdded, onReplace, onClear, ocrStatus }) {
+export default function PhotoShot({ owner, kind, label, hint, icon: Icon = Camera, photos, onAdded, onReplace, onClear, ocrStatus }) {
   const mine = photos.filter((p) => p.kind === kind)
   const urls = usePhotoUrls(mine)
   const inputRef = useRef(null)
@@ -34,7 +35,7 @@ export default function PhotoShot({ owner, kind, label, hint, icon = '📷', pho
     <div className={`shot ${done ? 'done' : ''}`}>
       <input ref={inputRef} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
       <div className="shot-head">
-        <span className="shot-icon" aria-hidden="true">{done ? '✅' : icon}</span>
+        <span className={`shot-icon${done ? ' ok' : ''}`} aria-hidden="true">{done ? <CircleCheck /> : <Icon />}</span>
         <span className="shot-text">
           <span className="shot-label">{label}</span>
           {hint && <span className="shot-hint">{hint}</span>}
@@ -54,7 +55,7 @@ export default function PhotoShot({ owner, kind, label, hint, icon = '📷', pho
 
       {done && <OcrNote status={ocrStatus} onReplace={onReplace && (() => onReplace(kind))} onClear={onClear && (() => onClear(kind))} />}
       <button type="button" className={done ? 'shot-button more' : 'shot-button'} onClick={take} disabled={busy}>
-        {busy ? 'שומרים...' : done ? '＋ לצלם עוד' : '📷 לצלם'}
+        {busy ? 'שומרים...' : done ? '＋ לצלם עוד' : <><Camera className="inline-icon" aria-hidden="true" /> לצלם</>}
       </button>
     </div>
   )

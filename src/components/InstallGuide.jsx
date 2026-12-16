@@ -1,3 +1,4 @@
+import { Share, Smartphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { canPromptInstall, isInstalled, isIos, onInstallChange, promptInstall } from '../lib/install.js'
 
@@ -13,7 +14,7 @@ export default function InstallGuide() {
   if (canPromptInstall()) {
     return (
       <button type="button" className="big-action" onClick={promptInstall}>
-        <span aria-hidden="true">📲</span> להתקין במסך הבית
+        <Smartphone className="inline-icon" aria-hidden="true" /> להתקין במסך הבית
       </button>
     )
   }
@@ -22,7 +23,7 @@ export default function InstallGuide() {
     return (
       <ol className="install-steps">
         <li>לפתוח את האתר בדפדפן <strong>Safari</strong></li>
-        <li>ללחוץ על כפתור השיתוף <span aria-hidden="true">⬆️</span> (ריבוע עם חץ למעלה, בתחתית המסך)</li>
+        <li>ללחוץ על כפתור השיתוף <Share className="inline-icon" aria-hidden="true" /> (ריבוע עם חץ למעלה, בתחתית המסך)</li>
         <li>לגלול ולבחור <strong>"הוספה למסך הבית"</strong></li>
         <li>ללחוץ <strong>"הוסף"</strong> – והאייקון יופיע במסך הבית</li>
       </ol>

@@ -1,3 +1,4 @@
+import { GraduationCap, Lock, WifiOff } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, Screen } from '../components/ui.jsx'
@@ -31,7 +32,7 @@ const CARDS = [
     text: 'שולחים את הדוח לביטוח, למייל או למשפחה בוואטסאפ.'
   },
   {
-    icons: '📵 🔒',
+    icons: [WifiOff, Lock],
     title: 'עובדת גם בלי קליטה',
     text: 'המידע נשמר רק בטלפון שלך, ושום דבר לא נשלח בלי שבוחרים לשלוח. והכול בחינם.'
   }
@@ -75,7 +76,7 @@ export function TourCards({ onDone, onSkip, finalLabel, top = null, extra = null
             <img src={`./tour/${card.img}.webp`} alt="" />
           </div>
         ) : (
-          <p className="tour-icons" aria-hidden="true">{card.icons}</p>
+          <p className="tour-icons" aria-hidden="true">{card.icons.map((Ic, n) => <Ic key={n} />)}</p>
         )}
         {last && extra}
       </section>
@@ -101,7 +102,7 @@ export default function Tour() {
       onSkip={() => navigate('/')}
       extra={
         <button type="button" className="text-button tour-practice" onClick={() => navigate('/practice')}>
-          🎓 רוצים לנסות את כל השלבים? לתרגול מלא
+          <GraduationCap className="inline-icon" aria-hidden="true" /> רוצים לנסות את כל השלבים? לתרגול מלא
         </button>
       }
     />

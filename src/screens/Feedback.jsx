@@ -1,3 +1,4 @@
+import { Angry, Frown, Heart, Laugh, Meh, Smile } from 'lucide-react'
 import { useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -6,11 +7,11 @@ import { useProfile } from '../components/EmergencyContact.jsx'
 import { sendFeedback } from '../lib/feedback.js'
 
 const EASE = [
-  ['1', '😣', 'קשה מאוד'],
-  ['2', '🙁', 'קשה'],
-  ['3', '😐', 'בסדר'],
-  ['4', '🙂', 'קל'],
-  ['5', '😄', 'קל מאוד']
+  ['1', Angry, 'קשה מאוד'],
+  ['2', Frown, 'קשה'],
+  ['3', Meh, 'בסדר'],
+  ['4', Smile, 'קל'],
+  ['5', Laugh, 'קל מאוד']
 ]
 const HARD = ['הכול היה ברור', 'הסריקה של המסמכים', 'המפה והמיקום', 'הצילומים', 'הקלדת הפרטים', 'שליחת הדוח', 'למצוא כפתורים', 'הטקסט קטן מדי']
 const RECOMMEND = ['כן', 'אולי', 'לא']
@@ -41,7 +42,7 @@ export default function Feedback({ context = 'settings' }) {
     return (
       <Screen withBottomBar>
         <div className="practice-done">
-          <p className="practice-done-icon" aria-hidden="true">💙</p>
+          <Heart className="practice-done-icon" aria-hidden="true" />
           <h1>תודה רבה!</h1>
           <p className="explain">חוות הדעת שלך עוזרת לשפר את האפליקציה לכל המשפחה.</p>
         </div>
@@ -54,14 +55,14 @@ export default function Feedback({ context = 'settings' }) {
 
   return (
     <Screen withBottomBar>
-      <ScreenTitle title="💬 איך היה?" explain="4 שאלות קצרות – אפשר לענות רק על מה שרוצים." />
+      <ScreenTitle title="איך היה?" explain="4 שאלות קצרות – אפשר לענות רק על מה שרוצים." />
 
       <section className="form">
         <p className="sub-form-title">1. כמה קל היה להשתמש באפליקציה?</p>
         <div className="ease-row">
-          {EASE.map(([v, face, label]) => (
+          {EASE.map(([v, Face, label]) => (
             <button key={v} type="button" className={`ease-choice ${ease === v ? 'selected' : ''}`} aria-pressed={ease === v} onClick={() => setEase(v)}>
-              <span className="ease-face" aria-hidden="true">{face}</span>
+              <span className="ease-face" aria-hidden="true"><Face /></span>
               {label}
             </button>
           ))}

@@ -1,4 +1,6 @@
+import { Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Phone } from 'lucide-react'
 import { getProfile } from '../lib/db.js'
 import { reportText, shareText } from '../lib/report.js'
 
@@ -23,7 +25,7 @@ export function CallContact({ profile, small = false }) {
   if (!profile?.familyPhone) return null
   return (
     <a className={`call-button contact${small ? ' small' : ''}`} href={`tel:${telOf(profile.familyPhone)}`}>
-      <span aria-hidden="true">📞</span> להתקשר ל{contactName(profile)}
+      <Phone className="inline-icon" aria-hidden="true" /> להתקשר ל{contactName(profile)}
     </a>
   )
 }
@@ -35,7 +37,7 @@ export function AskContactForHelp({ acc }) {
   return (
     <div className="ask-help">
       <button type="button" className="text-button real-send" onClick={() => shareText(reportText(acc, profile), profile.familyPhone)}>
-        <span aria-hidden="true">👪</span> לשלוח ל{contactName(profile)} את מה שיש עד עכשיו
+        <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{contactName(profile)} את מה שיש עד עכשיו
       </button>
     </div>
   )

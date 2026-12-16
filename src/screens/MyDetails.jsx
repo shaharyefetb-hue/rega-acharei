@@ -1,3 +1,4 @@
+import { Eye, MessageCircle, Users } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, HelpBox, MenuButton, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -70,7 +71,7 @@ export function MyDetails() {
       <ScreenTitle title="הפרטים שלי" explain="ממלאים פעם אחת, בזמן רגוע. ביום של תאונה רק מראים לנהג השני." />
       <HelpBox text='הכי קל: לצלם את המסמכים – והפרטים יתמלאו לבד. אפשר גם לבקש מבן משפחה למלא את המסך הזה.' />
 
-      <MenuButton icon="👀" label="להראות לנהג השני" hint="מסך גדול וברור עם הפרטים" onClick={() => navigate('/my-details/show')} />
+      <MenuButton icon={Eye} label="להראות לנהג השני" hint="מסך גדול וברור עם הפרטים" onClick={() => navigate('/my-details/show')} />
 
       <section className="form">
         <p className="sub-form-title">1. מצלמים את המסמכים – הפרטים יתמלאו לבד</p>
@@ -144,12 +145,12 @@ export function ShowMyDetails() {
       {filled.length > 0 && (
         <div className="share-box">
           <button type="button" className="big-action" onClick={() => shareText(myDetailsText(p))}>
-            <span aria-hidden="true">💬</span> לשלוח את הפרטים שלי לנהג השני
+            <MessageCircle className="inline-icon" aria-hidden="true" /> לשלוח את הפרטים שלי לנהג השני
           </button>
           <p className="field-hint">נפתח וואטסאפ – בוחרים את הנהג השני (או מקלידים את המספר שלו).</p>
           {p.familyPhone && (
             <button type="button" className="big-action secondary" onClick={() => shareText(myDetailsText(p), p.familyPhone)}>
-              <span aria-hidden="true">👪</span> לשלוח ל{p.familyName || 'איש הקשר'}
+              <Users className="inline-icon" aria-hidden="true" /> לשלוח ל{p.familyName || 'איש הקשר'}
             </button>
           )}
         </div>

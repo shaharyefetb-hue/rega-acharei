@@ -1,3 +1,4 @@
+import { Camera, CircleCheck, Crop, RotateCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import CornerEditor from './CornerEditor.jsx'
 import { OcrNote } from './fields.jsx'
@@ -104,14 +105,14 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
 
       {saved.length === 0 ? (
         <button type="button" className="scan-button" onClick={takePhoto}>
-          <span className="scan-icon" aria-hidden="true">📷</span>
+          <Camera className="scan-icon" aria-hidden="true" />
           <span>{label}</span>
         </button>
       ) : (
         <div className="scan-done">
           <img src={urls[saved[0].id]} alt={label} />
           <div className="scan-done-text">
-            <span className="scan-done-label"><span aria-hidden="true">✅</span> {label}</span>
+            <span className="scan-done-label"><CircleCheck className="inline-icon" aria-hidden="true" /> {label}</span>
             <button type="button" className="text-button" onClick={takePhoto}>לצלם שוב</button>
             <button type="button" className="text-button danger" onClick={() => deletePhoto(saved[0].id)}>למחוק</button>
           </div>
@@ -153,17 +154,17 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
               {work.quality?.dark && <p className="field-warning">התמונה חשוכה – כדאי לצלם במקום מואר יותר.</p>}
               <div className="overlay-actions">
                 <button type="button" className="big-action success" onClick={save}>
-                  <span aria-hidden="true">✅</span> ברור – לשמור
+                  <CircleCheck className="inline-icon" aria-hidden="true" /> ברור – לשמור
                 </button>
                 <button type="button" className="big-action secondary" onClick={takePhoto}>
-                  <span aria-hidden="true">📷</span> לצלם שוב
+                  <Camera className="inline-icon" aria-hidden="true" /> לצלם שוב
                 </button>
                 <div className="small-actions">
                   <button type="button" className="text-button" onClick={() => setStage('adjust')}>
-                    <span aria-hidden="true">✂️</span> לתקן את המסגרת
+                    <Crop className="inline-icon" aria-hidden="true" /> לתקן את המסגרת
                   </button>
                   <button type="button" className="text-button" onClick={rotate}>
-                    <span aria-hidden="true">🔄</span> לסובב
+                    <RotateCw className="inline-icon" aria-hidden="true" /> לסובב
                   </button>
                   <button type="button" className="text-button" onClick={close}>ביטול</button>
                 </div>
@@ -185,7 +186,7 @@ export default function DocScanner({ owner, kind, label, photos, onSaved, onRepl
               )}
               <div className="overlay-actions">
                 <button type="button" className="big-action success" onClick={applyCorners} disabled={!work.cvOk}>
-                  <span aria-hidden="true">✂️</span> לחתוך לפי המסגרת
+                  <Crop className="inline-icon" aria-hidden="true" /> לחתוך לפי המסגרת
                 </button>
                 <button type="button" className="big-action secondary" onClick={keepOriginal}>
                   לשמור בלי חיתוך

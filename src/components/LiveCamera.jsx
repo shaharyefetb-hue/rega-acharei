@@ -1,3 +1,4 @@
+import { Camera, Flashlight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { detectCorners, loadOpenCv } from '../lib/scanner.js'
 
@@ -187,7 +188,7 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
         </p>
         <div className="overlay-actions">
           <button type="button" className="big-action" onClick={useSystemCamera}>
-            <span aria-hidden="true">📷</span> לצלם עם מצלמת הטלפון
+            <Camera className="inline-icon" aria-hidden="true" /> לצלם עם מצלמת הטלפון
           </button>
           <button type="button" className="big-action secondary" onClick={onCancel}>ביטול</button>
         </div>
@@ -229,10 +230,10 @@ export default function LiveCamera({ label, onCapture, onCancel, onUseSystemCame
         <div className="small-actions live-small">
           {torch !== null && (
             <button type="button" className="text-button" onClick={toggleTorch}>
-              {torch ? '🔦 לכבות פנס' : '🔦 פנס'}
+              <Flashlight className="inline-icon" aria-hidden="true" /> {torch ? 'לכבות פנס' : 'פנס'}
             </button>
           )}
-          <button type="button" className="text-button" onClick={useSystemCamera}>📷 מצלמת הטלפון / גלריה</button>
+          <button type="button" className="text-button" onClick={useSystemCamera}><Camera className="inline-icon" aria-hidden="true" /> מצלמת הטלפון / גלריה</button>
           <button type="button" className="text-button" onClick={onCancel}>ביטול</button>
         </div>
       </div>

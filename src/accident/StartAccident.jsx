@@ -1,3 +1,4 @@
+import { CirclePlay, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate, replaceRoute } from '../router.js'
 import { BottomBar, MenuButton, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -29,8 +30,8 @@ export default function StartAccident() {
   return (
     <Screen withBottomBar>
       <ScreenTitle title="להמשיך מאיפה שעצרנו?" explain={`יש תאונה שהתחלנו למלא ${formatDateTime(draft.createdAt)}.`} />
-      <MenuButton icon="▶️" label="להמשיך את התאונה הזאת" onClick={() => replaceRoute(`/accident/${draft.id}/1`)} />
-      <MenuButton icon="🆕" label="זו תאונה חדשה" hint="להתחיל מההתחלה" onClick={startNew} />
+      <MenuButton icon={CirclePlay} label="להמשיך את התאונה הזאת" onClick={() => replaceRoute(`/accident/${draft.id}/1`)} />
+      <MenuButton icon={Plus} label="זו תאונה חדשה" hint="להתחיל מההתחלה" onClick={startNew} />
       <BottomBar onBack={() => navigate('/')} />
     </Screen>
   )

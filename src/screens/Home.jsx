@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { navigate, replaceRoute } from '../router.js'
+import { CirclePlay, CircleHelp, ClipboardList, FolderOpen, IdCard, Settings, Siren, Smartphone } from 'lucide-react'
 import { MenuButton, Screen } from '../components/ui.jsx'
 import InstallGuide from '../components/InstallGuide.jsx'
 import { getProfile } from '../lib/db.js'
@@ -20,7 +21,7 @@ function Banners() {
     <>
       {profileEmpty && (
         <button type="button" className="banner" onClick={() => navigate('/my-details')}>
-          <span className="banner-icon" aria-hidden="true">👋</span>
+          <IdCard className="banner-icon" aria-hidden="true" />
           <span>
             <strong>כדאי להתחיל כאן:</strong> למלא את הפרטים שלי פעם אחת (לצלם רישיון וביטוח). ככה ביום של תאונה הכול מוכן.
           </span>
@@ -28,7 +29,7 @@ function Banners() {
       )}
       {!isInstalled() && !installHidden && (
         <div className="banner install">
-          <span className="banner-icon" aria-hidden="true">📲</span>
+          <Smartphone className="banner-icon" aria-hidden="true" />
           <div>
             <strong>להתקין את האפליקציה במסך הבית</strong> – כדי שתעבוד גם בלי אינטרנט.
             {installOpen ? (
@@ -71,7 +72,7 @@ export default function Home() {
 
       <MenuButton
         variant="danger"
-        icon="🚨"
+        icon={Siren}
         label="קרתה תאונה"
         hint="ללחוץ כאן כדי להתחיל"
         onClick={() => navigate('/accident/start')}
@@ -81,12 +82,12 @@ export default function Home() {
       <Banners />
 
       <div className="menu-list">
-        <MenuButton icon="🪪" label="הפרטים שלי" hint="להראות לנהג השני" onClick={() => navigate('/my-details')} />
-        <MenuButton icon="📁" label="התאונות הקודמות" onClick={() => navigate('/history')} />
-        <MenuButton icon="🎬" label="סיור קצר באפליקציה" hint="דקה אחת – מה האפליקציה יודעת לעשות" onClick={() => navigate('/tour')} />
-        <MenuButton icon="📋" label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
-        <MenuButton icon="❓" label="שאלות נפוצות" onClick={() => navigate('/faq')} />
-        <MenuButton icon="⚙️" label="הגדרות" hint="איש קשר לחירום, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
+        <MenuButton icon={IdCard} label="הפרטים שלי" hint="להראות לנהג השני" onClick={() => navigate('/my-details')} />
+        <MenuButton icon={FolderOpen} label="התאונות הקודמות" onClick={() => navigate('/history')} />
+        <MenuButton icon={CirclePlay} label="סיור קצר באפליקציה" hint="דקה אחת – מה האפליקציה יודעת לעשות" onClick={() => navigate('/tour')} />
+        <MenuButton icon={ClipboardList} label="מה עושים בימים הבאים" onClick={() => navigate('/next-days')} />
+        <MenuButton icon={CircleHelp} label="שאלות נפוצות" onClick={() => navigate('/faq')} />
+        <MenuButton icon={Settings} label="הגדרות" hint="איש קשר לחירום, לשלוח את האפליקציה, גיבוי" onClick={() => navigate('/settings')} />
       </div>
     </Screen>
   )

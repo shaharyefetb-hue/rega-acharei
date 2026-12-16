@@ -1,3 +1,5 @@
+import { GraduationCap } from 'lucide-react'
+import { House } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { goBack, navigate, replaceRoute } from '../router.js'
 import { BottomBar, ComingSoon, HelpBox, ProgressBar, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -137,11 +139,11 @@ export default function AccidentFlow({ accidentId, stepNumber }) {
     <Screen withBottomBar>
       <div onClickCapture={onClickCapture}>
       {acc.practice && (
-        <p className="practice-banner" role="note">🎓 זה תרגול – לא מתקשרים ולא שולחים באמת. בסוף הכול נמחק.</p>
+        <p className="practice-banner" role="note"><GraduationCap className="inline-icon" aria-hidden="true" /> זה תרגול – לא מתקשרים ולא שולחים באמת. בסוף הכול נמחק.</p>
       )}
-      {practiceMsg && <p className="practice-toast" role="status">🎓 {practiceMsg}</p>}
+      {practiceMsg && <p className="practice-toast" role="status"><GraduationCap className="inline-icon" aria-hidden="true" /> {practiceMsg}</p>}
       <button type="button" className="home-link" onClick={() => navigate('/')}>
-        <span aria-hidden="true">🏠</span> לדף הבית
+        <House className="inline-icon" aria-hidden="true" /> לדף הבית
       </button>
       <ProgressBar current={index + 1} total={STEPS.length} />
       <ScreenTitle title={step.title} explain={step.explain} />

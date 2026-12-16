@@ -1,3 +1,4 @@
+import { Car, CarFront, ImagePlus, LocateFixed, MapIcon, MapPin, RectangleHorizontal, TrafficCone, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import SpecialCases from '../components/SpecialCases.jsx'
 import { TextField, YesNo } from '../components/fields.jsx'
@@ -10,14 +11,14 @@ import { getPosition, mapLink, reverseGeocode } from '../lib/location.js'
 
 // The guided photo list for step 6 (the other car's plate is also asked for in step 4).
 export const SHOTS = [
-  { kind: 'myDamage', icon: '🚗', label: 'הנזק ברכב שלנו', hint: 'מקרוב, ועוד תמונה מרחוק' },
-  { kind: 'otherDamage', icon: '🚙', label: 'הנזק ברכב השני', hint: 'מקרוב, ועוד תמונה מרחוק' },
-  { kind: 'otherPlate', icon: '🔢', label: 'לוחית הרישוי של הרכב השני', hint: 'שיהיה אפשר לקרוא את המספר' },
-  { kind: 'myPlate', icon: '🔢', label: 'לוחית הרישוי של הרכב שלנו' },
-  { kind: 'scene', icon: '🛣️', label: 'המקום כולו', hint: 'מכמה כיוונים, שיראו איפה עומדים הרכבים' },
-  { kind: 'signs', icon: '🚦', label: 'תמרורים ורמזורים', hint: 'אם יש בסביבה' },
-  { kind: 'road', icon: '⚠️', label: 'סימנים על הכביש', hint: 'סימני בלימה, שברים (אם יש)' },
-  { kind: 'more', icon: '➕', label: 'עוד תמונות', hint: 'כל דבר אחר שנראה חשוב' }
+  { kind: 'myDamage', icon: Car, label: 'הנזק ברכב שלנו', hint: 'מקרוב, ועוד תמונה מרחוק' },
+  { kind: 'otherDamage', icon: CarFront, label: 'הנזק ברכב השני', hint: 'מקרוב, ועוד תמונה מרחוק' },
+  { kind: 'otherPlate', icon: RectangleHorizontal, label: 'לוחית הרישוי של הרכב השני', hint: 'שיהיה אפשר לקרוא את המספר' },
+  { kind: 'myPlate', icon: RectangleHorizontal, label: 'לוחית הרישוי של הרכב שלנו' },
+  { kind: 'scene', icon: MapIcon, label: 'המקום כולו', hint: 'מכמה כיוונים, שיראו איפה עומדים הרכבים' },
+  { kind: 'signs', icon: TrafficCone, label: 'תמרורים ורמזורים', hint: 'אם יש בסביבה' },
+  { kind: 'road', icon: TriangleAlert, label: 'סימנים על הכביש', hint: 'סימני בלימה, שברים (אם יש)' },
+  { kind: 'more', icon: ImagePlus, label: 'עוד תמונות', hint: 'כל דבר אחר שנראה חשוב' }
 ]
 
 // One small form per step. `acc` is the accident, `set(changes)` merges
@@ -87,12 +88,12 @@ function LocationBox({ acc, set, getAcc }) {
   return (
     <div className={`location-box ${status}`}>
       {status === 'locating' && (
-        <p><span aria-hidden="true">📍</span> מחפשים איפה אנחנו... (אם הטלפון שואל – ללחוץ "אישור")</p>
+        <p><MapPin className="inline-icon" aria-hidden="true" /> מחפשים איפה אנחנו... (אם הטלפון שואל – ללחוץ "אישור")</p>
       )}
 
       {status === 'ok' && acc.coords && (
         <>
-          <p className="location-title"><span aria-hidden="true">📍</span> מקום התאונה</p>
+          <p className="location-title"><MapPin className="inline-icon" aria-hidden="true" /> מקום התאונה</p>
           <p className="location-address">
             {acc.place || (online ? 'מחפשים את הכתובת...' : 'אין אינטרנט – הכתובת תושלם לבד כשיחזור החיבור')}
           </p>
@@ -105,7 +106,7 @@ function LocationBox({ acc, set, getAcc }) {
             <p className="field-hint">המיקום נשמר. המפה תופיע כשיהיה אינטרנט.</p>
           )}
           <div className="small-actions">
-            <button type="button" className="text-button" onClick={locate}>🎯 לחפש שוב איפה אנחנו</button>
+            <button type="button" className="text-button" onClick={locate}><LocateFixed className="inline-icon" aria-hidden="true" /> לחפש שוב איפה אנחנו</button>
             <a className="text-button" href={mapLink(acc.coords)} target="_blank" rel="noreferrer">לפתוח במפות</a>
           </div>
         </>
@@ -115,7 +116,7 @@ function LocationBox({ acc, set, getAcc }) {
         <>
           <p>לא הצלחנו למצוא איפה אנחנו.</p>
           <p className="field-hint">כדאי לבדוק שה"מיקום" בהגדרות הטלפון דלוק, ולנסות שוב.</p>
-          <button type="button" className="big-action secondary" onClick={locate}>🎯 לנסות שוב</button>
+          <button type="button" className="big-action secondary" onClick={locate}><LocateFixed className="inline-icon" aria-hidden="true" /> לנסות שוב</button>
           <TextField
             label="אם עדיין לא עובד – לכתוב כתובת"
             value={acc.placeFromGps ? '' : acc.place}
@@ -171,7 +172,7 @@ export function OtherCarStep({ acc, setIn, owner, photos, onScan, onReplace, onC
     <section className="form">
       <p className="sub-form-title">מצלמים את רישיון הרכב – הפרטים יתמלאו לבד:</p>
       <DocScanner owner={owner} kind="carLicense" label="רישיון הרכב" photos={photos} onSaved={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr?.carLicense} />
-      <PhotoShot owner={owner} kind="otherPlate" icon="🔢" label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} onAdded={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr?.otherPlate} />
+      <PhotoShot owner={owner} kind="otherPlate" icon={RectangleHorizontal} label="לוחית הרישוי של הרכב השני" hint="שיהיה אפשר לקרוא את המספר" photos={photos} onAdded={onScan} onReplace={onReplace} onClear={onClear} ocrStatus={ocr?.otherPlate} />
       <p className="sub-form-title">הפרטים – לבדוק ולהשלים מה שחסר:</p>
       <TextField label="מספר הרכב (לוחית רישוי)" inputMode="numeric" value={c.plate} onChange={up('plate')} placeholder="לדוגמה: 12-345-67" auto={auto('plate')} />
       <TextField label="סוג הרכב" value={c.make} onChange={up('make')} placeholder="לדוגמה: טויוטה" auto={auto('make')} />

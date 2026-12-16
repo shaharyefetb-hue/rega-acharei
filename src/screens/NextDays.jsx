@@ -1,3 +1,4 @@
+import { CalendarPlus, FileText, Phone } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { navigate } from '../router.js'
 import { BottomBar, HelpBox, Screen, ScreenTitle } from '../components/ui.jsx'
@@ -106,7 +107,7 @@ export default function NextDays() {
 
       {agentPhone && (
         <a className="call-button police" href={`tel:${agentPhone}`}>
-          <span aria-hidden="true">📞</span> להתקשר לסוכן הביטוח
+          <Phone className="inline-icon" aria-hidden="true" /> להתקשר לסוכן הביטוח
         </a>
       )}
 
@@ -121,12 +122,12 @@ export default function NextDays() {
             <div className="small-actions">
               {t.reminder && (
                 <button type="button" className="text-button" onClick={() => remind(t)}>
-                  📅 תזכורת ביומן ({t.reminder.days === 1 ? 'מחר' : `בעוד ${t.reminder.days} ימים`} ב-10:00)
+                  <CalendarPlus className="inline-icon" aria-hidden="true" /> תזכורת ביומן ({t.reminder.days === 1 ? 'מחר' : `בעוד ${t.reminder.days} ימים`} ב-10:00)
                 </button>
               )}
               {t.action === 'report' && acc && (
                 <button type="button" className="text-button" onClick={() => navigate(`/accident/${acc.id}/9`)}>
-                  📄 לפתוח את סיכום התאונה
+                  <FileText className="inline-icon" aria-hidden="true" /> לפתוח את סיכום התאונה
                 </button>
               )}
             </div>
